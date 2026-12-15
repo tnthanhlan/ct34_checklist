@@ -175,6 +175,11 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .tk1:hover{border-color:#888}
 .tk1.run-on{background:#dcfce7;border-color:#22c55e;color:#166534;font-weight:700}
 .tk1.stp-on{background:var(--rw);border-color:var(--rb);color:var(--rt);font-weight:700}
+/* (2026-12-15) Nút tick "VS thổi bụi" (ô kiểm độc lập, không đối lập với ô nào, giống kiểu nút RUN) */
+.vsb{-webkit-appearance:none;appearance:none;display:block;width:24px;height:22px;margin:0 auto;border:1px solid var(--bd);border-radius:4px;cursor:pointer;background:white;position:relative;transition:all .1s}
+.vsb:hover{border-color:#888}
+.vsb:checked{background:#dcfce7;border-color:#22c55e}
+.vsb:checked::after{content:'✔';position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#166534}
 .rW td:not(.nm):not(.sk):not(.sk2){background:var(--yw)!important}
 .rD td:not(.nm):not(.sk):not(.sk2){background:var(--rw)!important}
 /* (2026-11-22) Hàng đã nhập số liệu trong phiên này mà CHƯA tick (OK/NOK, RUN/STOP) -> nháy đỏ cả hàng đến khi tick. Dùng box-shadow (không bị .rW/.rD !important đè) */
@@ -571,7 +576,8 @@ applyColW();
 
 const SCH={
  'THỨ 2':{le:['','3 DC Máy đóng bao','',''],chan:['2 Tuyến VC xi măng Z1Z2','14 Tuyến Máng Sling','21 KT cân Ô tô','']},
- 'THỨ 3':{le:['','4 DC Cấp liệu','4 DC Cấp liệu',''],chan:['','','4 DC Cấp liệu','']},
+ // (2026-12-15) Cấp liệu CHỈ làm tháng lẻ (Tuần 2, Tuần 3) - đã bỏ ô thừa Tuần 3 tháng chẵn theo user.
+ 'THỨ 3':{le:['','4 DC Cấp liệu','4 DC Cấp liệu',''],chan:['','','','']},
  'THỨ 4':{le:['9 Tuyến Máng THL1','10 Tuyến Máng TRL1','11 Tuyến Máng HAL1',''],chan:['5 Tuyến Máng 12','6 Tuyến Máng 34','7 Tuyến Máng 68','']},
  'THỨ 5':{le:['15 Tuyến Máng XRT','13 Tuyến Máng HAL2','12 Tuyến Máng THL2','23 KT HT Đếm'],chan:['16 Lọc bụi','16 Lọc bụi','8 Tuyến Máng 910','']},
  // (2026-10-02) Chuyển "18 CDCCDCL 6kV" từ Thứ 6 sang CN, gộp chung với "20 Bơm Nước" theo
@@ -812,7 +818,7 @@ function showUI() {
 // bên dưới (vd ngày-giờ) - trang đang mở sẽ tự phát hiện: nếu không có dữ liệu chưa lưu thì tự tải
 // lại, còn nếu đang có dữ liệu chưa lưu thì hiện thanh nhắc để họ lưu xong rồi bấm tải lại.
 // =============================================
-const APP_VERSION = '2026-11-22-7';
+const APP_VERSION = '2026-12-15-2';
 // Hiện số phiên bản ở đầu panel trái (☰ trên điện thoại) để biết điện thoại đang chạy bản nào.
 document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('app-ver');if(e)e.textContent='v'+APP_VERSION;});
 // =============================================
@@ -1518,7 +1524,8 @@ const COL_MAP = {
   tu_all:28,tu_q:29,tu_k1:30,tu_k2:31,tu_k3:32,
   obi_dend2:33,obi_ndend2:34,
   tong_the_ip:35,air_flow:36,khop_noi_hgt:37,noise:38,
-  canh_bao:39,danh_gia:40,dien_giai:41,ket_luan:42,ghi_chu:43
+  canh_bao:39,danh_gia:40,dien_giai:41,ket_luan:42,ghi_chu:43,
+  vs_bui:45   // (2026-12-15) "VS thổi bụi" - cột nút tick đặt SAU cột Yêu cầu (AR=44) nên KHÔNG làm dịch cột nào; trên web hiện giữa STP và Dòng điện
  },
  // (2026-10-10) Sheet "2 Tuyến VC xi măng Z1Z2": user chèn thêm 6 cột nhiệt độ DB/CB/KĐT (IN/OUT) vào đầu khối NHIỆT ĐỘ -> mọi cột
  // từ Động cơ trở đi dịch +6 so với motor thường. PHẢI khớp motorZMap bên Code.gs và renderMotor().
@@ -1997,6 +2004,12 @@ function sX(i,f,v){
 // fRun/fStop: tên field tương ứng; v: giá trị hiện tại của field này
 // pairField: tên field đối lập (để khi tick thì tắt field đối lập)
 // colorClass: 'run-on' (xanh) hoặc 'stp-on' (đỏ)
+// Nút tick "VS thổi bụi": ô kiểm độc lập (lưu 'x' / rỗng). Coi như DỮ LIỆU của hàng (như các ô nhập khác): hàng chỉ tick VS mà chưa tick RUN/STP vẫn bị nhắc/chặn Lưu phiên.
+function vsI(i,v){
+ const vl=String(v==null?'':v).trim().toLowerCase();
+ const on=vl!==''&&vl!=='0'&&vl!=='false';
+ return `<input type="checkbox" class="vsb" data-i="${i}" data-f="vs_bui" title="Vệ sinh thổi bụi"${on?' checked':''}>`;
+}
 function tkSingle(i,f,v,colorClass,pairField){
  const vl=(v||'').toLowerCase();
  // Nhận diện đủ mọi giá trị "đã tick": 'x' (run/stp), '1', 'ok' (nút OK), 'nok' (nút NOK).
@@ -2013,7 +2026,8 @@ function onChg(e){
 function onChgCore(e){
  const i=parseInt(e.target.dataset.i),f=e.target.dataset.f;
  // Nếu là input date text, dùng isoVal (yyyy-MM-dd) để lưu thay vì display value
- const v = e.target.dataset.isoVal || e.target.value;
+ let v = e.target.dataset.isoVal || e.target.value;
+ if(e.target.type==='checkbox')v=e.target.checked?'x':'';   // nút tick VS thổi bụi
  if(e.target.dataset.isoVal) delete e.target.dataset.isoVal;
 
  // Chặn dán/nhập nhầm giá trị ngày tháng vào các ô số (dòng điện, nhiệt độ...)
@@ -2175,6 +2189,7 @@ function renderTable(){
 
 function renderMotor(tp){
  const isBom=(tp==='motor_bom'), isZ=(tp==='motor_z'), isS=(tp==='motor_sling');
+ const isPlain=!isBom&&!isZ&&!isS;   // sheet động cơ thường (1,3,4,5-13,15,16): có thêm cột "VS thổi bụi"
  const lft=isBom?76:30;
  const lft2=`calc(${lft}px + var(--ct-dtm,68px))`; // vị trí cột PT: ngay sau Đối tượng, độ rộng có thể kéo chỉnh
  document.getElementById('th').innerHTML=`
@@ -2187,6 +2202,7 @@ function renderMotor(tp){
   <th rowspan="2" style="min-width:58px">Giờ</th>
   <th rowspan="2" style="min-width:76px">Người KT</th>
   <th colspan="2" class="h2">Trạng thái</th>
+  ${isPlain?'<th rowspan="2" class="h2" style="min-width:56px" title="Vệ sinh thổi bụi">VS thổi bụi</th>':''}
   <th colspan="6" class="h2">Dòng điện (A)</th>
   <th rowspan="2" class="h3" style="min-width:50px">Đ.Mức</th>
   <th colspan="6" class="h2">Hộp nối (t°C)</th>
@@ -2229,6 +2245,7 @@ function renderMotor(tp){
    <td class="ellip38" title="${dev.phan_tu}" style="position:sticky;left:${lft2};z-index:17;background:#f8fafc;font-size:10px;color:var(--mu);max-width:var(--ct-ptm,38px)">${dev.phan_tu}</td>
    <td>${dI(i,'ngay',gv(i,'ngay'))}</td><td>${tI(i,'gio',gv(i,'gio'))}</td><td>${xI(i,'nguoi',gv(i,'nguoi'),74)}</td>
    <td>${tkSingle(i,'run',gv(i,'run'),'run-on','stp')}</td><td>${tkSingle(i,'stp',gv(i,'stp'),'stp-on','run')}</td>
+   ${isPlain?`<td>${vsI(i,gv(i,'vs_bui'))}</td>`:''}
    <td>${aI(i,'I_U_u',nm)}</td><td>${aI(i,'I_U_l',nm)}</td>
    <td>${aI(i,'I_V_u',nm)}</td><td>${aI(i,'I_V_l',nm)}</td>
    <td>${aI(i,'I_W_u',nm)}</td><td>${aI(i,'I_W_l',nm)}</td>
@@ -2522,7 +2539,7 @@ function bindEv(){
    el.addEventListener('click',onTk1Click);
   } else {
    el.addEventListener('change',onChg);
-   if(el.tagName!=='SELECT')el.addEventListener('input',onChg);
+   if(el.tagName!=='SELECT'&&el.type!=='checkbox')el.addEventListener('input',onChg);
   }
  });
  // Căn chiều cao ban đầu cho các ô textarea tự giãn (nội dung đã có sẵn từ trước khi render).
@@ -2843,7 +2860,7 @@ function setCellDom(i,f,val){
  const tag=el.tagName;
  if(tag==='SELECT'){el.value=val;el.className='ns'+(val==='NOK'?' NK':'');}
  else if(tag==='INPUT'||tag==='TEXTAREA'){
-  el.value=val;
+  if(el.type==='checkbox')el.checked=String(val==null?'':val).trim()!=='';else el.value=val;
   const tp=(DB[CUR]||{}).type;
   const ampF=['I_U_u','I_U_l','I_V_u','I_V_l','I_W_u','I_W_l'];
   const tmpF=isMotorTp(tp)?motorTempFields(tp).map(x=>x[0]):[];
@@ -2911,7 +2928,8 @@ function stopApply(i,f,v,e){
  if(!STPCLR[CUR])STPCLR[CUR]={};
  if(on){
   const snap={},sesN={},se0=(SESED[CUR]&&SESED[CUR][i])||{};
-  scope.forEach(k=>{const cur=effVal(i,k);if(String(cur).trim()!==''){snap[k]=cur;if(se0[k])sesN[k]=true;}});
+  scope.forEach(k=>{if(k==='vs_bui'&&se0[k])return;   // VS thổi bụi vừa tick TRONG PHIÊN NÀY thì giữ (máy dừng để thổi bụi); chỉ xóa tick VS của phiên cũ
+  const cur=effVal(i,k);if(String(cur).trim()!==''){snap[k]=cur;if(se0[k])sesN[k]=true;}});
   const runF=f.replace(/stop$|stp$/,'run');   // ô RUN đối lập (tick STOP sẽ tự tắt RUN) - nhớ để bỏ STOP thì bật lại
   const runV=getColMap(CUR)[runF]?effVal(i,runF):'';
   const n=Object.keys(snap).length;
