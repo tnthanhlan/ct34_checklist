@@ -308,6 +308,10 @@ tr[data-rm="1"] td,tr[data-rm="1"] .ci,tr[data-rm="1"] .ns,tr[data-rm="1"] .tk1{
     #tw không có chiều cao cố định nào để so sánh, nội dung luôn vừa khít, nên overflow:auto không
     bao giờ sinh thanh cuộn dọc thừa - chỉ có cuộn ngang hoạt động, đúng ý muốn. */
  #tw{flex:none;overflow:visible}
+ /* (2026-12-16) ĐIỆN THOẠI: chừa khoảng trống ~nửa màn hình DƯỚI dòng cuối. Trang cuộn theo cả trang nên khi chạm vào ô của 1-2 dòng CUỐI,
+    bàn phím ảo (và thanh công cụ dưới của trình duyệt/thanh "Có bản mới") che mất ô đó mà trang không còn chỗ để cuộn lên cho ô nổi lên trên
+    bàn phím -> "không nhập được 2 dòng cuối" (máy tính không có bàn phím ảo nên không bị). Có khoảng trống này thì dòng cuối cuộn lên được giữa màn hình. */
+ #tw{padding-bottom:55vh}
  #wc{min-height:60vh}
 }
 </style>
@@ -818,7 +822,7 @@ function showUI() {
 // bên dưới (vd ngày-giờ) - trang đang mở sẽ tự phát hiện: nếu không có dữ liệu chưa lưu thì tự tải
 // lại, còn nếu đang có dữ liệu chưa lưu thì hiện thanh nhắc để họ lưu xong rồi bấm tải lại.
 // =============================================
-const APP_VERSION = '2026-12-15-3';
+const APP_VERSION = '2026-12-16-1';
 // Hiện số phiên bản ở đầu panel trái (☰ trên điện thoại) để biết điện thoại đang chạy bản nào.
 document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('app-ver');if(e)e.textContent='v'+APP_VERSION;});
 // =============================================
