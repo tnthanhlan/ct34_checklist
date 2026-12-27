@@ -882,7 +882,7 @@ function showUI() {
 // bên dưới (vd ngày-giờ) - trang đang mở sẽ tự phát hiện: nếu không có dữ liệu chưa lưu thì tự tải
 // lại, còn nếu đang có dữ liệu chưa lưu thì hiện thanh nhắc để họ lưu xong rồi bấm tải lại.
 // =============================================
-const APP_VERSION = '2026-12-27-8';
+const APP_VERSION = '2026-12-27-9';
 // Hiện số phiên bản ở đầu panel trái (☰ trên điện thoại) để biết điện thoại đang chạy bản nào.
 document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('app-ver');if(e)e.textContent='v'+APP_VERSION;});
 // =============================================
@@ -3881,7 +3881,7 @@ function pfAutoPhases(sections){
  });
  return nGrp;
 }
-// (2026-12-27) Khi "Chốt" nhập từ ảnh vào sheet ma trận (17 TBA / 18 CDCCDCL): bước vào PHIÊN MỚI cho cả sheet:
+// (2026-12-27) Khi "Chốt" nhập từ ảnh (mọi loại sheet): bước vào PHIÊN MỚI cho cả sheet (sheet ma trận giữ OK/NOK, sheet động cơ giữ RUN/STP):
 //  - mọi dòng còn mang dữ liệu NGÀY KHÁC (phiên cũ): xóa số liệu/diễn giải cũ (giữ Ghi chú, Định mức, Yêu cầu, tick OK/NOK);
 //  - dòng đang có tick OK/NOK của phiên cũ: GIỮ tick, đóng dấu Ngày/Giờ/Người = phiên mới, coi như đã tick trong phiên này (không nháy đỏ, không buộc tick lại);
 //    khi người kiểm tra bấm đổi tick thì app vẫn tự đóng dấu lại như bình thường;
@@ -3941,7 +3941,7 @@ function pfRenderVerify(){
  else if(PFI.hash!==cur)warn+=`<div class="pfm-w pfm-r">⛔ Mã mẫu trên ảnh (<b>${pfEsc(PFI.hash)}</b>) KHÁC mã mẫu hiện tại (<b>${cur}</b>): danh sách thiết bị/cột của sheet đã đổi từ lúc in phiếu, số thứ tự có thể bị lệch hàng. Nên in lại phiếu mới; nếu vẫn nhập thì phải đối chiếu từng tên thiết bị.</div>`;
  (PFI.pageWarn||[]).forEach(w=>{warn+=`<div class="pfm-w pfm-r">⛔ ${pfEsc(w)}</div>`;});
  if(PFI.dup&&PFI.dup.length)warn+=`<div class="pfm-w">⚠ TT ${[...new Set(PFI.dup)].join(', ')} xuất hiện 2 lần trong cùng 1 ảnh – lấy theo lần đọc sau cùng.</div>`;
- if(matrix)warn+=`<div class="pfm-w" style="background:#eff6ff;border-color:#93c5fd;color:#1e3a8a">ℹ Khi bấm <b>Chốt</b>: xóa số liệu phiên cũ của <b>mọi dòng</b> (Ghi chú/Định mức giữ nguyên), <b>giữ nguyên tick OK/NOK cũ</b>, đóng dấu Ngày/Giờ/Người của phiên mới. Dòng nào tình trạng thay đổi thì tick lại sau.</div>`;
+ warn+=`<div class="pfm-w" style="background:#eff6ff;border-color:#93c5fd;color:#1e3a8a">ℹ Khi bấm <b>Chốt</b>: xóa số liệu phiên cũ của <b>mọi dòng</b> (Ghi chú/Định mức giữ nguyên), <b>giữ nguyên tick ${matrix?'OK/NOK':'RUN/STP'} cũ</b> của các dòng không có trên phiếu, đóng dấu Ngày/Giờ/Người của phiên mới. Dòng nào tình trạng thay đổi thì tick lại sau.</div>`;
  if(PFI.autoPh)warn+=`<div class="pfm-w" style="background:#eff6ff;border-color:#93c5fd;color:#1e3a8a">ℹ Ảnh chỉ ghi 1 pha cho ${PFI.autoPh} mục – đã <b>tự điền các pha còn lại</b> cùng số liệu (ô <span class="pf-auto">xanh</span>). Pha nào khác thì sửa trực tiếp vào ô.</div>`;
  const pd=stampIso(PFI.paperDate||'');
  if(pd&&pd!==todayIso())warn+=`<div class="pfm-w">⚠ Ngày ghi trên phiếu (${pfEsc(PFI.paperDate)}) khác hôm nay – app vẫn đóng dấu Ngày = hôm nay.</div>`;
@@ -4002,7 +4002,7 @@ function pfApply(){
  if(gio&&!gioN){alert('Giờ chưa đúng dạng hh:mm (để trống = tự lấy giờ hiện tại)');return;}
  let nVals=0,nStop=0;const rowsDone=new Set(),stopped=new Set(),first=[];
  let rs=null;
- if(pfIsMatrix(PFI.tp)){const tk=new Set();PFI.sections.forEach(sec=>Object.values(sec.rows).forEach(o=>{if(o.take)tk.add(o.tt-1);}));rs=pfNewSessionReset(tk,gioN,ng);}
+ {const tk=new Set();PFI.sections.forEach(sec=>Object.values(sec.rows).forEach(o=>{if(o.take)tk.add(o.tt-1);}));rs=pfNewSessionReset(tk,gioN,ng);}   // MỌI loại sheet: phiên mới cho cả sheet
  PFI.sections.forEach(sec=>{
   Object.keys(sec.rows).map(Number).sort((a,b)=>a-b).forEach(t=>{
    const o=sec.rows[t];if(!o.take)return;
@@ -4020,6 +4020,8 @@ function pfApply(){
    else{
     sec.flat.forEach(c=>{const x=o.cells[c.k];if(x.txt!==''&&!x.bad){if(pfSetInput(i,c.k,x.txt))nVals++;}});
    }
+   {const trT=document.getElementById('r'+i);   // dòng ĐÃ có sẵn tick (cũ hoặc hôm nay) mà phiếu xác nhận cùng trạng thái -> coi như đã tick trong phiên này, không nháy đỏ đòi tick lại
+    if(trT){trT.querySelectorAll('.tk1').forEach(b=>{if(String(b.textContent).trim()){if(!SESTICK[CUR])SESTICK[CUR]={};if(!SESTICK[CUR][i])SESTICK[CUR][i]={};SESTICK[CUR][i][b.dataset.f]=true;}});}}
    if(!rowsDone.has(i)){rowsDone.add(i);first.push(i);}
    const tr=document.getElementById('r'+i);if(tr){tr.classList.add('pf-flash');setTimeout(()=>tr.classList.remove('pf-flash'),6000);}
   });
@@ -4028,7 +4030,7 @@ function pfApply(){
  pfClose();
  if(rs)updAllReminders();
  if(first.length){const tr=document.getElementById('r'+Math.min(...first));if(tr&&tr.scrollIntoView)tr.scrollIntoView({block:'center'});}
- showToast('✓ Đã điền '+rowsDone.size+' hàng ('+nVals+' số đo'+(nStop?', '+nStop+' hàng Dừng':'')+').'+(rs?' Phiên mới: đã xóa '+rs.nClr+' ô số liệu cũ, giữ tick OK/NOK của '+rs.nKept+' dòng (đóng dấu ngày/giờ/người mới).':'')+' Kiểm tra, tick các mục còn lại (nếu có thay đổi) rồi bấm "Lưu phiên".');
+ showToast('✓ Đã điền '+rowsDone.size+' hàng ('+nVals+' số đo'+(nStop?', '+nStop+' hàng Dừng':'')+').'+(rs?' Phiên mới: đã xóa '+rs.nClr+' ô số liệu cũ, giữ tick '+(pfIsMatrix(PFI.tp)?'OK/NOK':'RUN/STP')+' của '+rs.nKept+' dòng (đóng dấu ngày/giờ/người mới).':'')+' Kiểm tra, tick các mục còn lại (nếu có thay đổi) rồi bấm "Lưu phiên".');
 }
 
 init();
