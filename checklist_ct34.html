@@ -314,6 +314,61 @@ tr[data-rm="1"] td,tr[data-rm="1"] .ci,tr[data-rm="1"] .ns,tr[data-rm="1"] .tk1{
  #tw{padding-bottom:55vh}
  #wc{min-height:60vh}
 }
+/* ===== Phiếu đo hiện trường + nhập từ ảnh (2026-12-27) ===== */
+#pf-root{display:none}
+@media print{
+ @page{size:A4 landscape;margin:7mm}
+ html,body{background:#fff!important;height:auto!important;overflow:visible!important}
+ body>*:not(#pf-root){display:none!important}
+ #pf-root{display:block!important}
+ #pf-root .pf-page{page-break-after:always;break-after:page;width:283mm}
+ #pf-root .pf-page:last-child{page-break-after:auto;break-after:auto}
+}
+#pf-root,#pf-root *{font-family:Arial,Helvetica,sans-serif;color:#000;box-sizing:border-box}
+.pf-top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:.5mm solid #000;padding-bottom:1mm}
+.pf-ttl{font-size:14pt;font-weight:700}.pf-meta{font-size:10pt}.pf-hash{font-family:'Courier New',monospace;font-size:13pt;letter-spacing:1px}
+.pf-hd{display:flex;gap:6mm;align-items:center;font-size:10pt;margin:2mm 0;flex-wrap:nowrap}
+.pf-box{display:inline-block;border-bottom:.3mm solid #000;height:5.5mm;vertical-align:bottom}
+.pf-note{font-size:8pt;margin-left:auto;text-align:right;max-width:112mm;line-height:1.15}
+.pf-t{width:283mm;table-layout:fixed;border-collapse:collapse}
+.pf-t th,.pf-t td{border:.3mm solid #000;padding:0 .8mm;overflow:hidden}
+.pf-t th{font-size:7.5pt;background:#e5e5e5;height:5mm;line-height:1.05}
+.pf-t th.pf-sub{font-size:6.5pt;font-weight:600;height:6mm;white-space:normal;line-height:1}
+.pf-t tbody tr{height:9.4mm}
+.pf-t td.pf-tt{text-align:center;font-weight:700;font-size:10pt}
+.pf-t td.pf-l{font-size:8.5pt;font-weight:600;line-height:1.1;word-break:break-word}
+.pf-t td.pf-pt{font-weight:400}
+.pf-t td.pf-r{text-align:center;font-size:8.5pt}
+.pf-t th.pf-cd,.pf-t td.pf-cd{border-left:.6mm solid #000;border-right:.6mm solid #000;background:#f4f4f4}
+.pf-foot{font-size:7.5pt;margin-top:1.5mm}
+#pf-modal{display:none;position:fixed;inset:0;z-index:10000;background:#f1f5f9;flex-direction:column;font-size:13px}
+.pfm-bar{display:flex;align-items:center;padding:8px 12px;background:#1e3a5f;color:#fff;gap:8px}
+.pfm-bar .btn{color:#1e3a5f}
+#pfm-body{flex:1;overflow:auto;padding:10px}
+#pfm-foot{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 12px;background:#fff;border-top:1px solid var(--bd)}
+.pfm-f1{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.pfm-f2{display:flex;gap:8px;margin-left:auto}
+.pfm-f1 input{border:1px solid var(--bd);border-radius:5px;padding:5px 7px;font-size:14px}
+.pfm-s2{display:flex;gap:10px;height:100%}
+.pfm-ph{flex:0 0 36%;display:flex;flex-direction:column;gap:6px;min-width:0}
+#pfm-tabs{display:flex;gap:4px;flex-wrap:wrap}
+#pfm-photo{flex:1;overflow:auto;border:1px solid var(--bd);background:#fff;border-radius:6px}
+#pfm-img{width:100%;display:block;cursor:zoom-in}#pfm-img.pfm-zoom{width:260%;cursor:zoom-out}
+.pfm-tb{flex:1;min-width:0;display:flex;flex-direction:column}
+.pfm-scroll{flex:1;overflow:auto;background:#fff;border:1px solid var(--bd);border-radius:6px}
+.pfm-t{border-collapse:collapse;font-size:12px}
+.pfm-t th{position:sticky;top:0;background:#1e3a5f;color:#fff;padding:3px 5px;font-size:11px;z-index:2}
+.pfm-t tr:nth-child(2) th{top:24px}
+.pfm-t td{border:1px solid #e2e8f0;padding:2px 3px;text-align:center}
+.pfm-t tr.pf-rw td{background:#fef9c3}.pfm-t tr.pf-re td{opacity:.55}
+.pf-in{width:54px;padding:4px 3px;border:1px solid #cbd5e1;border-radius:4px;font-size:13px;text-align:center}
+.pf-in.pf-unsure,span.pf-unsure{background:#fef08a}.pf-in.pf-bad,span.pf-bad{background:#fecaca;border-color:#dc2626}
+.pf-cdsel{font-size:13px;padding:3px}
+.pfm-w{background:#fef9c3;border:1px solid #fbbf24;border-radius:6px;padding:6px 8px;margin-bottom:6px;font-size:12px}.pfm-w.pfm-r{background:#fee2e2;border-color:#dc2626}
+.pfm-leg{font-size:11px;color:var(--mu);margin-bottom:5px}.pfm-leg span{padding:0 4px;border-radius:3px}
+.pfm-s1{max-width:640px;margin:0 auto}
+tr.pf-flash td{box-shadow:inset 0 0 0 100px rgba(34,197,94,.18)}
+@media(max-width:900px){.pfm-s2{flex-direction:column}.pfm-ph{flex:0 0 28vh}.pfm-tb{flex:1;min-height:0}}
+
 </style>
 </head>
 <body>
@@ -379,6 +434,8 @@ tr[data-rm="1"] td,tr[data-rm="1"] .ci,tr[data-rm="1"] .ns,tr[data-rm="1"] .tk1{
      <div style="margin-left:auto;display:flex;gap:6px">
      <button class="btn" onclick="showMonthView()">📅 Xem theo tháng</button>
       <button class="btn" onclick="showHistory()">🕐 Lịch sử</button>
+      <button class="btn" id="btn-pf-print" onclick="pfPrint()" style="display:none" title="In phiếu đo hiện trường (A4) để ghi số đo tại hiện trường">🖨 In phiếu</button>
+      <button class="btn" id="btn-pf-import" onclick="pfOpenImport()" style="display:none" title="Chụp/tải ảnh phiếu đã ghi tay để tự nhập số đo">📷 Nhập từ ảnh</button>
       <button class="btn" onclick="clrSheet()">🗑 Xóa phiên</button>
       <button id="btn-luu-phien" class="btn pri" onclick="savSheet()">✅ Lưu phiên</button>
       <button id="btn-huy-luu" class="btn" onclick="cancelSave()" style="display:none;color:var(--rt);border-color:var(--rb)">⏹ Huỷ lưu</button>
@@ -822,7 +879,7 @@ function showUI() {
 // bên dưới (vd ngày-giờ) - trang đang mở sẽ tự phát hiện: nếu không có dữ liệu chưa lưu thì tự tải
 // lại, còn nếu đang có dữ liệu chưa lưu thì hiện thanh nhắc để họ lưu xong rồi bấm tải lại.
 // =============================================
-const APP_VERSION = '2026-12-16-1';
+const APP_VERSION = '2026-12-27-1';
 // Hiện số phiên bản ở đầu panel trái (☰ trên điện thoại) để biết điện thoại đang chạy bản nào.
 document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('app-ver');if(e)e.textContent='v'+APP_VERSION;});
 // =============================================
@@ -2179,7 +2236,7 @@ function scheduleAlertsRecalc(){
 function renderTable(){
  if(!CUR||!CD.length){
   document.getElementById('tb').innerHTML=`<tr><td colspan="99" style="padding:40px;text-align:center;color:var(--mu)">Sheet này chưa có dữ liệu thiết bị</td></tr>`;
-  document.getElementById('th').innerHTML='';updLiveWarn();updOverdueBox();return;
+  document.getElementById('th').innerHTML='';pfUpdBtns();updLiveWarn();updOverdueBox();return;
  }
  const tp=(DB[CUR]||{}).type;
  if(isMotorTp(tp))renderMotor(tp);
@@ -2190,6 +2247,7 @@ function renderTable(){
  else if(tp==='can_xrt')renderCanXRT();
  else if(tp==='ht_dem')renderHTDem();
  attachColResizers();
+ pfUpdBtns();
  updLiveWarn();
  updOverdueBox();
 }
@@ -3456,6 +3514,321 @@ function renderMonthTable(rowsData){
   table.innerHTML += '<tr><td colspan="99" style="padding:16px;text-align:center;color:var(--mu)">Không có dữ liệu nhập trong tháng này cho sheet đang chọn</td></tr>';
  }
 }
+
+// =====================================================================================================
+// PHIẾU ĐO HIỆN TRƯỜNG (in A4) + NHẬP SỐ ĐO TỪ ẢNH CHỤP PHIẾU (2026-12-27)
+//  - Chỉ cho 17 sheet động cơ (motor / motor_z / motor_sling / motor_bom).
+//  - In: phiếu A4 ngang, chỉ các ô SỐ ĐO + ô C/D (Chạy/Dừng). TT trên phiếu = thứ tự thiết bị trong bảng (TT = vị trí hàng, KHÔNG dùng STT sheet vì STT có thể trùng).
+//  - Nhập: chọn/chụp ảnh phiếu -> AI (Gemini, qua Apps Script) đọc -> màn hình đối chiếu (sửa được) -> "Chốt" mới điền vào bảng.
+//    "Chốt" chỉ điền vào bảng trên màn hình (cùng đường đi như gõ tay: tự đóng dấu Ngày/Giờ/Người, tick C->RUN / D->STP); KHÔNG tự lưu lên Sheets,
+//    nhân viên tick nốt OK/NOK rồi bấm "Lưu phiên" như bình thường. Ảnh gốc KHÔNG được lưu ở đâu cả.
+// =====================================================================================================
+const PF_PER_PAGE=16;
+function pfFields(tp){
+ const g=[{t:'Dòng điện (A)',c:[['I_U_u','U-UL'],['I_U_l','U-L'],['I_V_u','V-UL'],['I_V_l','V-L'],['I_W_u','W-UL'],['I_W_l','W-L']]},
+          {t:'Hộp nối (°C)',c:[['hn_u_t0','U'],['hn_v_t0','V'],['hn_w_t0','W']]}];
+ if(tp==='motor_z')g.push({t:'DB / CB / KĐT (°C)',c:[['t_db_in','DB-IN'],['t_db_out','DB-OUT'],['t_cb_in','CB-IN'],['t_cb_out','CB-OUT'],['t_kdt_in','KĐT-IN'],['t_kdt_out','KĐT-OUT']]});
+ g.push({t:'Động cơ (°C)',c:[['t_dc','Side 1'],['t_s2','Side 2'],['t_s3','Side 3']]});
+ g.push({t:'Ổ bi (°C)',c:[['obi_khop','Khớp'],['obi_dend','D-End'],['obi_ndend','ND-End']]});
+ if(tp==='motor_sling')g.push({t:'Phanh',c:[['phanh_t0','t0 °C'],['phanh_rcoil','Rcoil'],['phanh_udc','Udc'],['phanh_khehoo','Khe hở']]});
+ return g;
+}
+function pfFlat(tp){const o=[];pfFields(tp).forEach(g=>g.c.forEach(c=>o.push({k:c[0],label:c[1],grp:g.t})));return o;}
+function pfIsMotor(){return !!(CUR&&DB[CUR]&&isMotorTp(DB[CUR].type)&&CD.length);}
+function pfUpdBtns(){
+ const on=pfIsMotor();
+ ['btn-pf-print','btn-pf-import'].forEach(id=>{const b=document.getElementById(id);if(b)b.style.display=on?'':'none';});
+}
+function pfHash(){   // mã mẫu: đổi khi danh sách thiết bị / cột đo đổi -> ảnh phiếu cũ không còn khớp
+ const tp=DB[CUR].type;
+ const s=tp+'|'+CD.map(d=>(d.doi_tuong||'')+'/'+(d.phan_tu||'')+'/'+(d.tram||'')).join(';')+'|'+pfFlat(tp).map(c=>c.k).join(',');
+ let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;
+ return h.toString(16).toUpperCase().padStart(8,'0').slice(-6);
+}
+function pfEsc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function pfBuildForm(){
+ const tp=DB[CUR].type,groups=pfFields(tp),flat=pfFlat(tp),n=flat.length,hash=pfHash();
+ const isBom=tp==='motor_bom';
+ const w=Math.min(12.5,(246-62)/n),label=246-n*w,wDt=+(label*0.62).toFixed(2),wPt=+(label*0.38).toFixed(2);
+ const pages=Math.max(1,Math.ceil(CD.length/PF_PER_PAGE));
+ let html='';
+ for(let p=0;p<pages;p++){
+  const a=p*PF_PER_PAGE,b=Math.min(CD.length,a+PF_PER_PAGE);
+  let h=`<div class="pf-page"><div class="pf-top"><div class="pf-ttl">PHIẾU ĐO HIỆN TRƯỜNG – ${pfEsc(CUR)}</div>
+   <div class="pf-meta">Trang ${p+1}/${pages} · TT ${a+1}–${b} · <b>Mã mẫu: <span class="pf-hash">${hash}</span></b></div></div>
+   <div class="pf-hd"><span>Ngày: <i class="pf-box" style="width:34mm"></i></span><span>Giờ: <i class="pf-box" style="width:22mm"></i></span><span>Người đo: <i class="pf-box" style="width:62mm"></i></span>
+   <span class="pf-note">C = đang chạy · D = dừng (dừng thì không cần ghi số) · Ghi số rõ, dùng dấu chấm (vd 12.5) · Ô không đo để trống</span></div>
+   <table class="pf-t"><colgroup><col style="width:7mm"><col style="width:${wDt}mm"><col style="width:${wPt}mm"><col style="width:10mm"><col style="width:10mm"><col style="width:10mm">${flat.map(()=>`<col style="width:${w.toFixed(2)}mm">`).join('')}</colgroup>
+   <thead><tr><th rowspan="2">TT</th><th rowspan="2">Đối tượng</th><th rowspan="2">Phần tử</th><th rowspan="2">Đ.mức</th><th rowspan="2">Y/c t°</th><th rowspan="2" class="pf-cd">C / D</th>${groups.map(g=>`<th colspan="${g.c.length}">${pfEsc(g.t)}</th>`).join('')}</tr>
+   <tr>${flat.map(c=>`<th class="pf-sub">${pfEsc(c.label).replace(/-/g,'-<wbr>')}</th>`).join('')}</tr></thead><tbody>`;
+  for(let i=a;i<b;i++){
+   const d=CD[i]||{},nm=getNorminal(i),yc=getYeuCau(i);
+   const dt=(isBom&&d.tram?pfEsc(d.tram)+' · ':'')+pfEsc(d.doi_tuong||'');
+   h+=`<tr><td class="pf-tt">${i+1}</td><td class="pf-l">${dt}</td><td class="pf-l pf-pt">${pfEsc(d.phan_tu||'')}</td><td class="pf-r">${pfEsc(nm==null?'':nm)}</td><td class="pf-r">${pfEsc(yc==null?'':yc)}</td><td class="pf-cd"></td>${flat.map(()=>'<td></td>').join('')}</tr>`;
+  }
+  h+=`</tbody></table><div class="pf-foot">Mã mẫu ${hash} · in ngày ${new Date().toLocaleDateString('vi-VN')} · Sau khi ghi xong: chụp ảnh nguyên trang (thẳng, đủ sáng, thấy đủ 4 góc) rồi nhập qua nút "📷 Nhập từ ảnh" trên app.</div></div>`;
+  html+=h;
+ }
+ return html;
+}
+function pfPrint(){
+ if(!pfIsMotor()){showToast('⚠ Chỉ in phiếu cho các sheet động cơ','warn');return;}
+ let root=document.getElementById('pf-root');if(root)root.remove();
+ root=document.createElement('div');root.id='pf-root';root.innerHTML=pfBuildForm();document.body.appendChild(root);
+ const done=()=>{const r=document.getElementById('pf-root');if(r)r.remove();window.removeEventListener('afterprint',done);};
+ window.addEventListener('afterprint',done);
+ setTimeout(()=>{try{window.print();}catch(e){done();}},60);
+}
+
+// ---------- NHẬP TỪ ẢNH ----------
+let PFI=null;   // {sn, tp, flat, pages:[{name,thumb,full,status,msg,res,model}], rows:{tt:{...}}, hash, hdr:{}}
+const PF_CHUNK=60000;
+function pfEnsureModal(){
+ let m=document.getElementById('pf-modal');if(m)return m;
+ m=document.createElement('div');m.id='pf-modal';
+ m.innerHTML=`<div class="pfm-bar"><b id="pfm-title">📷 Nhập số đo từ ảnh phiếu</b><button class="btn" onclick="pfClose()" style="margin-left:auto">✖ Đóng</button></div><div id="pfm-body"></div><div id="pfm-foot"></div>`;
+ document.body.appendChild(m);return m;
+}
+function pfClose(){
+ const m=document.getElementById('pf-modal');if(m)m.style.display='none';
+}
+function pfOpenImport(){
+ if(!pfIsMotor()){showToast('⚠ Chỉ nhập từ ảnh cho các sheet động cơ','warn');return;}
+ if(!PFI||PFI.sn!==CUR||PFI.applied){PFI={sn:CUR,tp:DB[CUR].type,flat:pfFlat(DB[CUR].type),pages:[],rows:{},hash:'',hdr:{},stage:1};}
+ const m=pfEnsureModal();m.style.display='flex';pfRender();
+}
+function pfRender(){
+ const body=document.getElementById('pfm-body'),foot=document.getElementById('pfm-foot');
+ document.getElementById('pfm-title').textContent='📷 Nhập số đo từ ảnh phiếu – '+PFI.sn;
+ if(PFI.stage===1){
+  body.innerHTML=`<div class="pfm-s1">
+   <p style="margin:0 0 8px;font-size:13px">Chọn / chụp ảnh các trang phiếu đo (mỗi trang một ảnh). Chụp thẳng, đủ sáng, thấy đủ 4 góc trang. Ảnh chỉ dùng để đọc, <b>không được lưu</b>.</p>
+   <input type="file" id="pfm-file" accept="image/*" multiple onchange="pfAddFiles(this)" style="font-size:14px">
+   <div id="pfm-list" style="margin-top:10px;display:flex;flex-direction:column;gap:8px"></div></div>`;
+  pfRenderList();
+  foot.innerHTML=`<button class="btn pri" id="pfm-read" onclick="pfReadAll()" style="padding:10px 18px;font-size:14px">🔍 Đọc ảnh</button><span id="pfm-msg" style="font-size:12px;color:var(--mu);margin-left:10px"></span>`;
+  pfUpdReadBtn();
+ } else pfRenderVerify();
+}
+function pfRenderList(){
+ const l=document.getElementById('pfm-list');if(!l)return;
+ l.innerHTML=PFI.pages.map((p,k)=>`<div style="display:flex;gap:10px;align-items:center;border:1px solid var(--bd);border-radius:8px;padding:6px;background:#fff">
+  <img src="${p.thumb}" style="height:64px;width:64px;object-fit:cover;border-radius:4px"><div style="flex:1;font-size:12px"><b>Ảnh ${k+1}</b> · ${pfEsc(p.name)}<br><span style="color:${p.status==='err'?'#b91c1c':p.status==='ok'?'#166534':'var(--mu)'}">${pfEsc(p.msg||'chưa đọc')}</span></div>
+  <button class="btn" onclick="pfRemovePage(${k})" ${PFI.busy?'disabled':''}>✖</button></div>`).join('');
+}
+function pfUpdReadBtn(){const b=document.getElementById('pfm-read');if(b){b.disabled=!!PFI.busy||!PFI.pages.length;b.textContent=PFI.pages.some(p=>p.status==='ok')&&!PFI.pages.some(p=>p.status!=='ok')?'➡ Sang bước đối chiếu':'🔍 Đọc ảnh';}}
+function pfRemovePage(k){if(PFI.busy)return;PFI.pages.splice(k,1);pfRenderList();pfUpdReadBtn();}
+function pfLoadImg(file){   // đọc ảnh (đã xoay theo EXIF) -> {thumb, b64 (jpeg, cạnh dài ≤1800px)}
+ return new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{
+   try{
+    // Ảnh phiếu là chữ đen trên nền trắng nên nén mạnh vẫn đọc tốt; giữ ≤ ~900KB (≈15 mảnh gửi lên) để gửi nhanh + vừa bộ nhớ đệm của Apps Script
+    let cv=null,full='',w=0,h=0;
+    for(const [mx,q] of [[1600,0.72],[1400,0.62],[1200,0.55]]){
+     const sc=Math.min(1,mx/Math.max(img.naturalWidth,img.naturalHeight));
+     w=Math.max(1,Math.round(img.naturalWidth*sc));h=Math.max(1,Math.round(img.naturalHeight*sc));
+     cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d');
+     cx.fillStyle='#fff';cx.fillRect(0,0,w,h);cx.drawImage(img,0,0,w,h);
+     full=cv.toDataURL('image/jpeg',q);
+     if(full.length<=900000)break;
+    }
+    const t=document.createElement('canvas');const ts=Math.min(1,160/Math.max(w,h));t.width=Math.round(w*ts);t.height=Math.round(h*ts);t.getContext('2d').drawImage(cv,0,0,t.width,t.height);
+    URL.revokeObjectURL(url);
+    resolve({thumb:t.toDataURL('image/jpeg',0.6),full:full,b64:full.split(',')[1]});
+   }catch(e){URL.revokeObjectURL(url);reject(e);}
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Không mở được ảnh'));};
+  img.src=url;
+ });
+}
+async function pfAddFiles(inp){
+ const files=[...(inp.files||[])];inp.value='';
+ for(const f of files){
+  try{const r=await pfLoadImg(f);PFI.pages.push({name:f.name||'ảnh',thumb:r.thumb,full:r.full,b64:r.b64,status:'new',msg:'chưa đọc'});}
+  catch(e){showToast('⚠ '+(f.name||'ảnh')+': '+e.message,'warn');}
+ }
+ pfRenderList();pfUpdReadBtn();
+}
+function pfSleep(ms){return new Promise(r=>setTimeout(r,ms));}
+async function pfSendOne(pg){   // gửi 1 ảnh (chia mảnh) rồi gọi đọc; trả về {rows,...} hoặc ném lỗi
+ const job=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ const b64=pg.b64,n=Math.ceil(b64.length/PF_CHUNK);
+ const meta={cols:PFI.flat.map(c=>({k:c.k,label:c.label,grp:c.grp})),nrows:CD.length};
+ const sendChunk=idx=>callAPI('imgChunk',{},{job,idx,n,data:b64.slice(idx*PF_CHUNK,(idx+1)*PF_CHUNK),...(idx===0?{meta}:{})},null,45000);
+ pg.msg='đang gửi ảnh…';pfRenderList();
+ const idxs=[...Array(n).keys()];
+ for(let s=0;s<idxs.length;s+=3)await Promise.all(idxs.slice(s,s+3).map(sendChunk));
+ const myEmail=(USER&&USER.email)||localStorage.getItem('ct34_user_email')||'';
+ pg.msg='AI đang đọc ảnh (10–40 giây)…';pfRenderList();
+ for(let attempt=0;attempt<4;attempt++){
+  let r;
+  try{r=await jsonpRequest('readSheetImage',{email:myEmail,job,n},120000);}
+  catch(e){if(attempt>=1)throw e;await pfSleep(1500);continue;}
+  if(r&&r.error==='missing'){            // POST no-cors có thể rớt mảnh -> gửi lại đúng mảnh thiếu
+   for(const idx of (r.missing||[]))await sendChunk(idx);
+   await pfSleep(800);continue;
+  }
+  if(!r||r.error)throw new Error((r&&r.error)||'Server không phản hồi (đã Deploy bản Code.gs mới chưa?)');
+  return r;
+ }
+ throw new Error('Không gửi trọn vẹn ảnh lên server, thử lại');
+}
+async function pfReadAll(){
+ if(PFI.busy)return;
+ const todo=PFI.pages.filter(p=>p.status!=='ok');
+ if(!todo.length){PFI.stage=2;pfMerge();pfRender();return;}
+ PFI.busy=true;pfUpdReadBtn();pfRenderList();
+ for(const pg of todo){
+  try{
+   const r=await pfSendOne(pg);
+   pg.res=r.result;pg.model=r.model;pg.status='ok';pg.msg='đã đọc xong ('+((r.result.rows||[]).length)+' hàng)';
+  }catch(e){pg.status='err';pg.msg='Lỗi: '+(e&&e.message||e);}
+  pfRenderList();
+ }
+ PFI.busy=false;pfUpdReadBtn();
+ if(PFI.pages.some(p=>p.status==='ok')){
+  if(PFI.pages.every(p=>p.status==='ok')){PFI.stage=2;pfMerge();pfRender();}
+  else{const m=document.getElementById('pfm-msg');if(m)m.textContent='Có ảnh lỗi – bấm ✖ bỏ ảnh đó, hoặc bấm "Đọc ảnh" để thử lại; hoặc bấm lại nút để sang bước đối chiếu.';}
+ }
+}
+// ---- Phân tích kết quả ----
+function pfParseCell(raw){
+ const s=String(raw==null?'':raw).trim();
+ if(!s)return {txt:'',unsure:false,bad:false};
+ const unsure=/\?/.test(s);
+ const c=s.replace(/\?/g,'').replace(',','.').replace(/\s+/g,'').replace(/[^0-9.\-]/g,'');
+ if(!c)return {txt:'',unsure:true,bad:false};   // "?" -> không đọc được: để trống nhưng đánh dấu
+ const ok=/^-?\d+(\.\d+)?$/.test(c);
+ return {txt:c,unsure:unsure,bad:!ok};
+}
+function pfNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]/g,'');}
+function pfMerge(){
+ const rows={},dup=[];let hash='';const hdr={};
+ PFI.pages.forEach((pg,pi)=>{
+  const r=pg.res||{};
+  if(r.ma&&!hash)hash=String(r.ma).replace(/[^0-9A-Za-z]/g,'').toUpperCase();
+  ['ngay','gio','nguoi'].forEach(k=>{if(r[k]&&!hdr[k])hdr[k]=String(r[k]).trim();});
+  (r.rows||[]).forEach(x=>{
+   const tt=parseInt(x.tt,10);if(!(tt>=1&&tt<=CD.length))return;
+   if(rows[tt])dup.push(tt);
+   const cells={};
+   PFI.flat.forEach((c,ci)=>{cells[c.k]=pfParseCell((x.v||[])[ci]);});
+   const cd=String(x.cd||'').trim().toUpperCase().charAt(0);
+   rows[tt]={tt,page:pi,name:x.name||'',cd:(cd==='C'||cd==='D')?cd:'',cells};
+  });
+ });
+ const today=todayIso();
+ Object.keys(rows).forEach(tt=>{
+  const o=rows[tt],i=tt-1;
+  const nmDev=pfNorm((CD[i]||{}).doi_tuong),nmRd=pfNorm(o.name);
+  o.nameWarn=!!(nmRd&&nmDev&&nmRd.indexOf(nmDev)<0&&nmDev.indexOf(nmRd)<0);
+  o.hasToday=(stampIso(effVal(i,'ngay'))===today)&&rowHasData(i);
+  const any=o.cd||PFI.flat.some(c=>o.cells[c.k].txt!=='');
+  o.take=any&&!o.hasToday;o.empty=!any;
+ });
+ PFI.rows=rows;PFI.hash=hash;PFI.dup=dup;
+ const h=PFI.hdr;
+ h.nguoi=hdr.nguoi||h.nguoi||lastNguoi();
+ const gm=String(hdr.gio||'').match(/(\d{1,2})\s*[:hH.]\s*(\d{2})/);
+ h.gio=gm?gm[1].padStart(2,'0')+':'+gm[2]:(h.gio||'');
+ PFI.paperDate=hdr.ngay||'';
+}
+function pfCellCls(k,c,tt){
+ if(c.bad)return 'pf-bad';
+ const v=parseFloat(c.txt);
+ if(c.txt!==''&&!isNaN(v)){
+  if(/^I_/.test(k)){const nm=parseFloat(String(getNorminal(tt-1)||'').replace(',','.'));if(v<0||(nm>0&&v>nm*3)||v>3000)return 'pf-bad';}
+  else if(k==='phanh_rcoil'||k==='phanh_udc'||k==='phanh_khehoo'){if(v<0)return 'pf-bad';}
+  else if(v<0||v>250)return 'pf-bad';
+ }
+ return c.unsure?'pf-unsure':'';
+}
+function pfRenderVerify(){
+ const body=document.getElementById('pfm-body'),foot=document.getElementById('pfm-foot');
+ const flat=PFI.flat,tp=PFI.tp,groups=pfFields(tp);
+ const tts=Object.keys(PFI.rows).map(Number).sort((a,b)=>a-b);
+ const cur=pfHash();
+ let warn='';
+ if(!PFI.hash)warn+=`<div class="pfm-w">⚠ Không đọc được <b>Mã mẫu</b> trên ảnh – hãy tự đối chiếu tên thiết bị từng hàng.</div>`;
+ else if(PFI.hash!==cur)warn+=`<div class="pfm-w pfm-r">⛔ Mã mẫu trên ảnh (<b>${pfEsc(PFI.hash)}</b>) KHÁC mã mẫu hiện tại (<b>${cur}</b>): danh sách thiết bị/cột của sheet đã đổi từ lúc in phiếu, số thứ tự có thể bị lệch hàng. Nên in lại phiếu mới; nếu vẫn nhập thì phải đối chiếu từng tên thiết bị.</div>`;
+ if(PFI.dup&&PFI.dup.length)warn+=`<div class="pfm-w">⚠ TT ${[...new Set(PFI.dup)].join(', ')} xuất hiện ở nhiều ảnh – lấy theo ảnh đọc sau cùng.</div>`;
+ const pd=stampIso(PFI.paperDate||'');
+ if(pd&&pd!==todayIso())warn+=`<div class="pfm-w">⚠ Ngày ghi trên phiếu (${pfEsc(PFI.paperDate)}) khác hôm nay – app vẫn đóng dấu Ngày = hôm nay.</div>`;
+ const nmW=tts.filter(t=>PFI.rows[t].nameWarn);
+ if(nmW.length)warn+=`<div class="pfm-w pfm-r">⛔ Tên đối tượng AI đọc được khác tên trong app ở TT ${nmW.join(', ')} (hàng tô vàng) – kiểm tra xem ảnh có bị lệch hàng không.</div>`;
+ const tHead=`<tr><th rowspan="2">Nhận</th><th rowspan="2">TT</th><th rowspan="2" style="min-width:120px;text-align:left">Thiết bị</th><th rowspan="2">C/D</th>${groups.map(g=>`<th colspan="${g.c.length}">${pfEsc(g.t)}</th>`).join('')}</tr><tr>${flat.map(c=>`<th>${pfEsc(c.label)}</th>`).join('')}</tr>`;
+ const tBody=tts.map(t=>{
+  const o=PFI.rows[t],d=CD[t-1]||{};
+  return `<tr id="pfr-${t}" class="${o.nameWarn?'pf-rw':''}${o.empty?' pf-re':''}" onclick="pfShowPage(${o.page})"><td><input type="checkbox" ${o.take?'checked':''} onchange="PFI.rows[${t}].take=this.checked;pfCount()"></td><td><b>${t}</b></td>
+   <td style="text-align:left;font-size:11px;white-space:nowrap">${pfEsc((tp==='motor_bom'&&d.tram?d.tram+' · ':'')+(d.doi_tuong||''))} <span style="color:var(--mu)">${pfEsc(d.phan_tu||'')}</span>${o.hasToday?'<br><span style="color:#b45309">đã có dữ liệu hôm nay – bỏ chọn "Nhận" nếu không muốn ghi đè</span>':''}${o.nameWarn?`<br><span style="color:#b91c1c">AI đọc tên: ${pfEsc(o.name)}</span>`:''}</td>
+   <td><select class="pf-cdsel" onchange="PFI.rows[${t}].cd=this.value"><option value="" ${o.cd===''?'selected':''}>–</option><option value="C" ${o.cd==='C'?'selected':''}>C</option><option value="D" ${o.cd==='D'?'selected':''}>D</option></select></td>
+   ${flat.map(c=>{const x=o.cells[c.k];return `<td><input class="pf-in ${pfCellCls(c.k,x,t)}" value="${pfEsc(x.txt)}" inputmode="decimal" oninput="pfEditCell(${t},'${c.k}',this)"></td>`;}).join('')}</tr>`;
+ }).join('');
+ body.innerHTML=`<div class="pfm-s2"><div class="pfm-ph"><div id="pfm-tabs"></div><div id="pfm-photo"><img id="pfm-img" onclick="this.classList.toggle('pfm-zoom')" title="Bấm để phóng to/thu nhỏ"></div></div>
+  <div class="pfm-tb">${warn}<div class="pfm-leg"><span class="pf-unsure">vàng</span> = AI không chắc · <span class="pf-bad">đỏ</span> = giá trị bất thường · Bấm vào hàng để xem ảnh trang tương ứng · Sửa trực tiếp vào ô nếu AI đọc sai</div>
+  <div class="pfm-scroll"><table class="pfm-t"><thead>${tHead}</thead><tbody>${tBody||'<tr><td colspan="99" style="padding:20px">Không đọc được hàng nào – chụp lại rõ hơn.</td></tr>'}</tbody></table></div></div></div>`;
+ const h=PFI.hdr;
+ foot.innerHTML=`<div class="pfm-f1"><span>Ngày: <b>hôm nay</b></span><label>Giờ <input id="pfh-gio" value="${pfEsc(h.gio||'')}" placeholder="tự động" style="width:70px" maxlength="5"></label><label>Người <input id="pfh-ng" value="${pfEsc(h.nguoi||'')}" style="width:110px"></label>
+  <span id="pfm-cnt" style="font-weight:600"></span></div><div class="pfm-f2"><button class="btn" onclick="PFI.stage=1;pfRender()">⬅ Về chọn ảnh</button><button class="btn pri" onclick="pfApply()" style="padding:10px 18px;font-size:14px">✅ Chốt – điền vào bảng</button></div>`;
+ pfRenderTabs();pfShowPage(0);pfCount();
+}
+function pfEditCell(t,k,el){
+ const c=pfParseCell(el.value);PFI.rows[t].cells[k]={txt:c.txt!==''||el.value.trim()===''?c.txt:'',unsure:false,bad:c.bad};
+ PFI.rows[t].cells[k].txt=c.bad?el.value.trim():c.txt;PFI.rows[t].cells[k].bad=c.bad;
+ el.className='pf-in '+pfCellCls(k,PFI.rows[t].cells[k],t);
+}
+function pfRenderTabs(){
+ const tb=document.getElementById('pfm-tabs');if(!tb)return;
+ tb.innerHTML=PFI.pages.map((p,k)=>`<button class="btn" id="pfm-tab${k}" onclick="pfShowPage(${k})">Ảnh ${k+1}</button>`).join('');
+}
+function pfShowPage(k){
+ const p=PFI.pages[k];if(!p)return;
+ const im=document.getElementById('pfm-img');if(im)im.src=p.full;
+ PFI.pages.forEach((_,j)=>{const b=document.getElementById('pfm-tab'+j);if(b)b.style.fontWeight=j===k?'700':'400';});
+}
+function pfCount(){
+ const el=document.getElementById('pfm-cnt');if(!el)return;
+ const n=Object.values(PFI.rows).filter(o=>o.take).length;
+ el.textContent='Sẽ điền '+n+' hàng';
+}
+function pfSetInput(i,f,val){
+ const el=document.querySelector('#r'+i+' [data-f="'+f+'"]');if(!el)return false;
+ el.value=val;el.dispatchEvent(new Event('change',{bubbles:true}));return true;
+}
+function pfApply(){
+ if(CUR!==PFI.sn){showToast('⚠ Đã đổi sang sheet khác – mở lại đúng sheet "'+PFI.sn+'" rồi nhập lại','warn');return;}
+ const bad=[];Object.values(PFI.rows).forEach(o=>{if(o.take)PFI.flat.forEach(c=>{if(o.cells[c.k].bad)bad.push('TT '+o.tt+' – '+c.label);});});
+ if(bad.length){alert('Còn ô chứa giá trị không phải số, hãy sửa hoặc xóa trước khi chốt:\n'+bad.slice(0,12).join('\n'));return;}
+ const gio=(document.getElementById('pfh-gio').value||'').trim(),ng=(document.getElementById('pfh-ng').value||'').trim();
+ const gm=gio.match(/^(\d{1,2})[:hH.](\d{2})$/);
+ const gioN=gm?gm[1].padStart(2,'0')+':'+gm[2]:'';
+ if(gio&&!gioN){alert('Giờ chưa đúng dạng hh:mm (để trống = tự lấy giờ hiện tại)');return;}
+ let nRows=0,nVals=0,nStop=0;const first=[];
+ const tts=Object.keys(PFI.rows).map(Number).sort((a,b)=>a-b);
+ tts.forEach(t=>{
+  const o=PFI.rows[t];if(!o.take)return;
+  const i=t-1;if(!CD[i])return;
+  if(ng)pfSetInput(i,'nguoi',ng);
+  if(gioN)pfSetInput(i,'gio',gioN);
+  if(o.cd){
+   const fld=o.cd==='C'?'run':'stp';
+   const el=document.querySelector('#r'+i+' .tk1[data-f="'+fld+'"]');
+   if(el&&!(el.classList.contains('run-on')||el.classList.contains('stp-on')))el.click();
+  }
+  if(o.cd==='D'){nStop++;}
+  else{
+   PFI.flat.forEach(c=>{const x=o.cells[c.k];if(x.txt!==''&&!x.bad){if(pfSetInput(i,c.k,x.txt))nVals++;}});
+  }
+  nRows++;first.push(i);
+  const tr=document.getElementById('r'+i);if(tr){tr.classList.add('pf-flash');setTimeout(()=>tr.classList.remove('pf-flash'),6000);}
+ });
+ PFI.applied=true;
+ pfClose();
+ if(first.length){const tr=document.getElementById('r'+first[0]);if(tr&&tr.scrollIntoView)tr.scrollIntoView({block:'center'});}
+ showToast('✓ Đã điền '+nRows+' hàng ('+nVals+' số đo'+(nStop?', '+nStop+' hàng Dừng':'')+'). Kiểm tra, tick OK/NOK các mục còn lại rồi bấm "Lưu phiên".');
+}
+
 init();
 </script>
 </body>
