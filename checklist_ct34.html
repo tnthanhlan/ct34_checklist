@@ -361,7 +361,7 @@ tr[data-rm="1"] td,tr[data-rm="1"] .ci,tr[data-rm="1"] .ns,tr[data-rm="1"] .tk1{
 .pfm-t td{border:1px solid #e2e8f0;padding:2px 3px;text-align:center}
 .pfm-t tr.pf-rw td{background:#fef9c3}.pfm-t tr.pf-re td{opacity:.55}
 .pf-in{width:54px;padding:4px 3px;border:1px solid #cbd5e1;border-radius:4px;font-size:13px;text-align:center}
-.pf-in.pf-unsure,span.pf-unsure{background:#fef08a}.pf-in.pf-bad,span.pf-bad{background:#fecaca;border-color:#dc2626}
+.pf-in.pf-auto,span.pf-auto{background:#dbeafe;border-color:#60a5fa}.pf-in.pf-unsure,span.pf-unsure{background:#fef08a}.pf-in.pf-bad,span.pf-bad{background:#fecaca;border-color:#dc2626}
 .pf-cdsel{font-size:13px;padding:3px;min-width:64px}
 .pfm-w{background:#fef9c3;border:1px solid #fbbf24;border-radius:6px;padding:6px 8px;margin-bottom:6px;font-size:12px}.pfm-w.pfm-r{background:#fee2e2;border-color:#dc2626}
 .pfm-leg{font-size:11px;color:var(--mu);margin-bottom:5px}.pfm-leg span{padding:0 4px;border-radius:3px}
@@ -882,7 +882,7 @@ function showUI() {
 // bên dưới (vd ngày-giờ) - trang đang mở sẽ tự phát hiện: nếu không có dữ liệu chưa lưu thì tự tải
 // lại, còn nếu đang có dữ liệu chưa lưu thì hiện thanh nhắc để họ lưu xong rồi bấm tải lại.
 // =============================================
-const APP_VERSION = '2026-12-27-7';
+const APP_VERSION = '2026-12-27-8';
 // Hiện số phiên bản ở đầu panel trái (☰ trên điện thoại) để biết điện thoại đang chạy bản nào.
 document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('app-ver');if(e)e.textContent='v'+APP_VERSION;});
 // =============================================
@@ -3829,19 +3829,96 @@ function pfMerge(){
    if(cd==='R')cd='C';else if(cd==='S')cd='D';     // chấp nhận cả R(UN)/S(TP) nếu người ghi viết theo chữ đầu của RUN/STP
    const o={tt,photo:pi,name:x.name||'',cd:(cd==='C'||cd==='D')?cd:'',cells};
    o.nameWarn=pfNameWarn(o.name,CD[tt-1]||{});
-   o.hasToday=(stampIso(effVal(tt-1,'ngay'))===today)&&rowHasData(tt-1);
+   o.hasToday=(stampIso(effVal(tt-1,'ngay'))===today)&&(matrix?P.flat.some(c=>String(effVal(tt-1,c.k)).trim()!==''):rowHasData(tt-1));   // sheet ma trận nhiều trang cột: dòng đã nhập hôm nay ở trang cột KHÁC thì không coi là trùng
    const any=o.cd||P.flat.some(c=>o.cells[c.k].txt!=='');
    o.take=!!any&&!o.hasToday;o.empty=!any;
    sec.rows[tt]=o;
   });
   sections.push(sec);
  });
+ PFI.autoPh=matrix?pfAutoPhases(sections):0;
  PFI.sections=sections;PFI.hash=hash;PFI.dup=dup;PFI.pageWarn=pageWarn;
  const h=PFI.hdr;
  h.nguoi=hdr.nguoi||h.nguoi||lastNguoi();
  const gm=String(hdr.gio||'').match(/(\d{1,2})\s*[:hH.]\s*(\d{2})/);
  h.gio=gm?gm[1].padStart(2,'0')+':'+gm[2]:(h.gio||'');
  PFI.paperDate=hdr.ngay||'';
+}
+// (2026-12-27) Ảnh chỉ ghi 1 pha (vd "Các đầu nối – pha A") thì tự điền cùng số liệu cho các pha còn lại (B, C) của cùng đối tượng.
+// Chỉ khi ĐÚNG 1 pha có số liệu và các pha khác để trống hoàn toàn (người ghi ghi 2 pha thì app không tự đoán). Ô tự điền tô xanh, sửa được.
+function pfAutoPhases(sections){
+ const PH=/\bpha\s*([abc])\b/i;let nGrp=0;
+ const byChunk={};sections.forEach(sec=>{(byChunk[sec.page.chunk]=byChunk[sec.page.chunk]||[]).push(sec);});
+ Object.values(byChunk).forEach(secs=>{
+  const secOf=tt=>secs.find(sc=>sc.page.rows.indexOf(tt-1)>=0);
+  const hasCells=o=>!!o&&(o.cd||secs[0].flat.some(c=>o.cells[c.k]&&o.cells[c.k].txt!==''));
+  let i=0;
+  while(i<CD.length){
+   const d=CD[i];
+   if(!PH.test(d.phan_tu||'')){i++;continue;}
+   const grp=[];let j=i;
+   while(j<CD.length&&CD[j].doi_tuong===d.doi_tuong&&PH.test(CD[j].phan_tu||'')){grp.push(j+1);j++;}
+   i=j;
+   if(grp.length<2)continue;
+   const src=[],tgt=[];
+   grp.forEach(tt=>{
+    const sc=secOf(tt);if(!sc)return;                       // dòng này không nằm trong ảnh nào đã chọn
+    const o=sc.rows[tt];
+    if(o&&o.hasToday)return;                                  // đã có dữ liệu hôm nay: không đụng
+    if(o&&o.take&&hasCells(o))src.push({sc,o,tt});
+    else if(!hasCells(o))tgt.push({sc,o,tt});
+   });
+   if(src.length!==1||!tgt.length)continue;
+   const s0=src[0];
+   tgt.forEach(t=>{
+    const cells={};
+    t.sc.flat.forEach(c=>{const x=s0.o.cells[c.k];cells[c.k]=(x&&x.txt!=='')?{txt:x.txt,unsure:!!x.unsure,bad:!!x.bad,auto:true}:{txt:'',unsure:false,bad:false};});
+    if(t.o){t.o.cells=cells;t.o.take=true;t.o.empty=false;t.o.autoPh=true;}
+    else t.sc.rows[t.tt]={tt:t.tt,photo:t.sc.photo,name:'',cd:'',cells,nameWarn:false,hasToday:false,take:true,empty:false,autoPh:true};
+   });
+   nGrp++;
+  }
+ });
+ return nGrp;
+}
+// (2026-12-27) Khi "Chốt" nhập từ ảnh vào sheet ma trận (17 TBA / 18 CDCCDCL): bước vào PHIÊN MỚI cho cả sheet:
+//  - mọi dòng còn mang dữ liệu NGÀY KHÁC (phiên cũ): xóa số liệu/diễn giải cũ (giữ Ghi chú, Định mức, Yêu cầu, tick OK/NOK);
+//  - dòng đang có tick OK/NOK của phiên cũ: GIỮ tick, đóng dấu Ngày/Giờ/Người = phiên mới, coi như đã tick trong phiên này (không nháy đỏ, không buộc tick lại);
+//    khi người kiểm tra bấm đổi tick thì app vẫn tự đóng dấu lại như bình thường;
+//  - dòng đã kiểm tra HÔM NAY thì giữ nguyên (cùng phiên).
+function pfNewSessionReset(takeRows,gioN,ng){
+ const today=todayIso(),cm=getColMap(CUR),p2=x=>String(x).padStart(2,'0'),n=new Date();
+ const disp=p2(n.getDate())+'/'+p2(n.getMonth()+1)+'/'+n.getFullYear();
+ const gio=gioN||(p2(n.getHours())+':'+p2(n.getMinutes())),nguoi=ng||lastNguoi();
+ const KEEP=META_F.concat(['ghi_chu','gia_tri_tc']);
+ let nClr=0,nRows=0,nKept=0;
+ for(let i=0;i<CD.length;i++){
+  if(stampIso(effVal(i,'ngay'))===today)continue;
+  const tr=document.getElementById('r'+i);if(!tr)continue;
+  const tickF=[...tr.querySelectorAll('.tk1')].map(x=>x.dataset.f);
+  const kept=tickF.filter(f=>String(effVal(i,f)).trim()!=='');
+  const hadData=rowHasData(i);
+  if(!hadData&&!kept.length&&!takeRows.has(i))continue;
+  snapBase(i);
+  let cl=0;
+  Object.keys(cm).forEach(k=>{
+   if(KEEP.includes(k)||tickF.includes(k)||/_(gtc|gtd)$/.test(k))return;
+   if(String(effVal(i,k)).trim()!==''){putVal(i,k,'');cl++;}
+  });
+  nClr+=cl;
+  if(kept.length||takeRows.has(i)){
+   if(!STAMPED[CUR])STAMPED[CUR]={};
+   STAMPED[CUR][i]={orig:{},set:{},flags:{},ticked:kept.length>0};
+   if(cm.ngay)stampSet(i,'ngay',todayIso(),disp,todayIso());
+   if(cm.gio)stampSet(i,'gio',gio,gio);
+   if(cm.nguoi&&nguoi)stampSet(i,'nguoi',nguoi,nguoi);
+   if(!NEWSES[CUR])NEWSES[CUR]={};NEWSES[CUR][i]=true;     // đã bước vào phiên mới: tick sau này không xóa thêm dữ liệu vừa nhập
+   if(kept.length){if(!SESTICK[CUR])SESTICK[CUR]={};SESTICK[CUR][i]=SESTICK[CUR][i]||{};kept.forEach(f=>{SESTICK[CUR][i][f]=true;});nKept++;}
+   nRows++;
+  }else if(cl)clearEmptyRowStamps(i);   // dòng chỉ có số liệu cũ, không tick -> sau khi xóa không còn gì thì bỏ luôn Ngày/Giờ/Người cũ
+ }
+ if(nClr||nRows){SHEET_SAVE_STATE[CUR]='dirty';persistDirty();}
+ return {nClr,nRows,nKept};
 }
 function pfCellCls(k,c,tt){
  if(c.bad)return 'pf-bad';
@@ -3853,7 +3930,7 @@ function pfCellCls(k,c,tt){
   else if(k==='phanh_rcoil'||k==='phanh_udc'||k==='phanh_khehoo'){if(v<0)return 'pf-bad';}
   else if(v<0||v>250)return 'pf-bad';
  }
- return c.unsure?'pf-unsure':'';
+ return c.unsure?'pf-unsure':(c.auto?'pf-auto':'');
 }
 function pfRenderVerify(){
  const body=document.getElementById('pfm-body'),foot=document.getElementById('pfm-foot');
@@ -3864,6 +3941,8 @@ function pfRenderVerify(){
  else if(PFI.hash!==cur)warn+=`<div class="pfm-w pfm-r">⛔ Mã mẫu trên ảnh (<b>${pfEsc(PFI.hash)}</b>) KHÁC mã mẫu hiện tại (<b>${cur}</b>): danh sách thiết bị/cột của sheet đã đổi từ lúc in phiếu, số thứ tự có thể bị lệch hàng. Nên in lại phiếu mới; nếu vẫn nhập thì phải đối chiếu từng tên thiết bị.</div>`;
  (PFI.pageWarn||[]).forEach(w=>{warn+=`<div class="pfm-w pfm-r">⛔ ${pfEsc(w)}</div>`;});
  if(PFI.dup&&PFI.dup.length)warn+=`<div class="pfm-w">⚠ TT ${[...new Set(PFI.dup)].join(', ')} xuất hiện 2 lần trong cùng 1 ảnh – lấy theo lần đọc sau cùng.</div>`;
+ if(matrix)warn+=`<div class="pfm-w" style="background:#eff6ff;border-color:#93c5fd;color:#1e3a8a">ℹ Khi bấm <b>Chốt</b>: xóa số liệu phiên cũ của <b>mọi dòng</b> (Ghi chú/Định mức giữ nguyên), <b>giữ nguyên tick OK/NOK cũ</b>, đóng dấu Ngày/Giờ/Người của phiên mới. Dòng nào tình trạng thay đổi thì tick lại sau.</div>`;
+ if(PFI.autoPh)warn+=`<div class="pfm-w" style="background:#eff6ff;border-color:#93c5fd;color:#1e3a8a">ℹ Ảnh chỉ ghi 1 pha cho ${PFI.autoPh} mục – đã <b>tự điền các pha còn lại</b> cùng số liệu (ô <span class="pf-auto">xanh</span>). Pha nào khác thì sửa trực tiếp vào ô.</div>`;
  const pd=stampIso(PFI.paperDate||'');
  if(pd&&pd!==todayIso())warn+=`<div class="pfm-w">⚠ Ngày ghi trên phiếu (${pfEsc(PFI.paperDate)}) khác hôm nay – app vẫn đóng dấu Ngày = hôm nay.</div>`;
  const nmW=[];PFI.sections.forEach(s=>Object.values(s.rows).forEach(o=>{if(o.nameWarn)nmW.push(o.tt);}));
@@ -3882,7 +3961,7 @@ function pfRenderVerify(){
   return `${ttl}<div class="pfm-scroll"><table class="pfm-t"><thead>${tHead}</thead><tbody>${tBody||'<tr><td colspan="99" style="padding:20px">Không đọc được hàng nào trong ảnh này – chụp lại rõ hơn.</td></tr>'}</tbody></table></div>`;
  }).join('');
  body.innerHTML=`<div class="pfm-s2"><div class="pfm-ph"><div id="pfm-tabs"></div><div id="pfm-photo"><img id="pfm-img" onclick="this.classList.toggle('pfm-zoom')" title="Bấm để phóng to/thu nhỏ"></div></div>
-  <div class="pfm-tb">${warn}<div class="pfm-leg"><span class="pf-unsure">vàng</span> = AI không chắc · <span class="pf-bad">đỏ</span> = giá trị bất thường · Bấm vào hàng để xem ảnh tương ứng · Sửa trực tiếp vào ô nếu AI đọc sai</div>
+  <div class="pfm-tb">${warn}<div class="pfm-leg"><span class="pf-unsure">vàng</span> = AI không chắc · <span class="pf-bad">đỏ</span> = giá trị bất thường · <span class="pf-auto">xanh</span> = tự điền từ pha đã ghi · Bấm vào hàng để xem ảnh tương ứng · Sửa trực tiếp vào ô nếu AI đọc sai</div>
   <div class="pfm-secs">${secHtml}</div></div></div>`;
  const h=PFI.hdr;
  foot.innerHTML=`<div class="pfm-f1"><span>Ngày: <b>hôm nay</b></span><label>Giờ <input id="pfh-gio" value="${pfEsc(h.gio||'')}" placeholder="tự động" style="width:70px" maxlength="5"></label><label>Người <input id="pfh-ng" value="${pfEsc(h.nguoi||'')}" style="width:110px"></label>
@@ -3922,6 +4001,8 @@ function pfApply(){
  const gioN=gm?gm[1].padStart(2,'0')+':'+gm[2]:'';
  if(gio&&!gioN){alert('Giờ chưa đúng dạng hh:mm (để trống = tự lấy giờ hiện tại)');return;}
  let nVals=0,nStop=0;const rowsDone=new Set(),stopped=new Set(),first=[];
+ let rs=null;
+ if(pfIsMatrix(PFI.tp)){const tk=new Set();PFI.sections.forEach(sec=>Object.values(sec.rows).forEach(o=>{if(o.take)tk.add(o.tt-1);}));rs=pfNewSessionReset(tk,gioN,ng);}
  PFI.sections.forEach(sec=>{
   Object.keys(sec.rows).map(Number).sort((a,b)=>a-b).forEach(t=>{
    const o=sec.rows[t];if(!o.take)return;
@@ -3945,8 +4026,9 @@ function pfApply(){
  });
  PFI.applied=true;
  pfClose();
+ if(rs)updAllReminders();
  if(first.length){const tr=document.getElementById('r'+Math.min(...first));if(tr&&tr.scrollIntoView)tr.scrollIntoView({block:'center'});}
- showToast('✓ Đã điền '+rowsDone.size+' hàng ('+nVals+' số đo'+(nStop?', '+nStop+' hàng Dừng':'')+'). Kiểm tra, tick OK/NOK các mục còn lại rồi bấm "Lưu phiên".');
+ showToast('✓ Đã điền '+rowsDone.size+' hàng ('+nVals+' số đo'+(nStop?', '+nStop+' hàng Dừng':'')+').'+(rs?' Phiên mới: đã xóa '+rs.nClr+' ô số liệu cũ, giữ tick OK/NOK của '+rs.nKept+' dòng (đóng dấu ngày/giờ/người mới).':'')+' Kiểm tra, tick các mục còn lại (nếu có thay đổi) rồi bấm "Lưu phiên".');
 }
 
 init();
