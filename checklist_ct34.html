@@ -879,7 +879,7 @@ function showUI() {
 // bên dưới (vd ngày-giờ) - trang đang mở sẽ tự phát hiện: nếu không có dữ liệu chưa lưu thì tự tải
 // lại, còn nếu đang có dữ liệu chưa lưu thì hiện thanh nhắc để họ lưu xong rồi bấm tải lại.
 // =============================================
-const APP_VERSION = '2026-12-27-1';
+const APP_VERSION = '2026-12-27-2';
 // Hiện số phiên bản ở đầu panel trái (☰ trên điện thoại) để biết điện thoại đang chạy bản nào.
 document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('app-ver');if(e)e.textContent='v'+APP_VERSION;});
 // =============================================
@@ -3660,10 +3660,10 @@ async function pfSendOne(pg){   // gửi 1 ảnh (chia mảnh) rồi gọi đọ
  const idxs=[...Array(n).keys()];
  for(let s=0;s<idxs.length;s+=3)await Promise.all(idxs.slice(s,s+3).map(sendChunk));
  const myEmail=(USER&&USER.email)||localStorage.getItem('ct34_user_email')||'';
- pg.msg='AI đang đọc ảnh (10–40 giây)…';pfRenderList();
+ pg.msg='AI đang đọc ảnh (có thể mất 20–90 giây)…';pfRenderList();
  for(let attempt=0;attempt<4;attempt++){
   let r;
-  try{r=await jsonpRequest('readSheetImage',{email:myEmail,job,n},120000);}
+  try{r=await jsonpRequest('readSheetImage',{email:myEmail,job,n},240000);}
   catch(e){if(attempt>=1)throw e;await pfSleep(1500);continue;}
   if(r&&r.error==='missing'){            // POST no-cors có thể rớt mảnh -> gửi lại đúng mảnh thiếu
    for(const idx of (r.missing||[]))await sendChunk(idx);
