@@ -882,7 +882,7 @@ function showUI() {
 // bên dưới (vd ngày-giờ) - trang đang mở sẽ tự phát hiện: nếu không có dữ liệu chưa lưu thì tự tải
 // lại, còn nếu đang có dữ liệu chưa lưu thì hiện thanh nhắc để họ lưu xong rồi bấm tải lại.
 // =============================================
-const APP_VERSION = '2026-12-27-6';
+const APP_VERSION = '2026-12-27-7';
 // Hiện số phiên bản ở đầu panel trái (☰ trên điện thoại) để biết điện thoại đang chạy bản nào.
 document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('app-ver');if(e)e.textContent='v'+APP_VERSION;});
 // =============================================
@@ -1674,12 +1674,12 @@ const COL_MAP = {
   ngay:2,nguoi:3,ok:8,nok:9,
   dbxln_cbt1_in:10,dbxln_cbt1_out:11,dbxln_cbll_in:12,dbxln_cbll_out:13,dbxln_cbt2_in:14,dbxln_cbt2_out:15,
   dbxln_cbmotor_in:16,dbxln_cbmotor_out:17,dbxln_kdtmotor_in:18,dbxln_kdtmotor_out:19,
-  t201_ba:20,t201_ba_ca:21,t201_ba_ha:22,t201_cctr_xln_tren:23,t201_cctr_xln_duoi:24,t201_cctr_ba_tren:25,t201_cctr_ba_duoi:26,
-  txln_ba:27,txln_t1_ca:28,txln_t1_ha:29,txln_t2_ca:30,txln_t2_ha:31,
-  txln_cctr_vt_tren:32,txln_cctr_vt_duoi:33,txln_cctr_ba1_tren:34,txln_cctr_ba1_duoi:35,
-  txln_cctr_ll_tren:36,txln_cctr_ll_duoi:37,txln_cctr_ba2_tren:38,txln_cctr_ba2_duoi:39,
-  txln_ddtk:40,
-  canh_bao:41,danh_gia:42,dien_giai:43,ket_luan:44,ghi_chu:45
+  t201_ba:20,t201_ba_ca:21,t201_ba_ha:22,t201_cctr_xln_tren:23,t201_cctr_xln_duoi:24,t201_cctr_ba_tren:25,t201_cctr_ba_duoi:26,t201_db:27,
+  txln_ba:28,txln_ba2:29,txln_t1_ca:30,txln_t1_ha:31,txln_t2_ca:32,txln_t2_ha:33,
+  txln_cctr_vt_tren:34,txln_cctr_vt_duoi:35,txln_cctr_ba1_tren:36,txln_cctr_ba1_duoi:37,
+  txln_cctr_ll_tren:38,txln_cctr_ll_duoi:39,txln_cctr_ba2_tren:40,txln_cctr_ba2_duoi:41,
+  txln_ddtk:42,
+  canh_bao:43,danh_gia:44,dien_giai:45,ket_luan:46,ghi_chu:47
  },
  // (2026-09-22) Sheet "19 KT Nhà Trạm" gốc trên Google Sheets TRƯỚC ĐÂY không hề có cột Ngày
  // KT/Giờ/Người KT (đối chiếu Code.gs: nhaTramMap cũng thiếu y hệt) - nên dù nhập/lưu bao nhiêu
@@ -2112,8 +2112,8 @@ function onChgCore(e){
    'mcc3103_in','mcc3103_mcc','mcc3104_in','mcc3104_mcc',
    'dbxln_cbt1_in','dbxln_cbt1_out','dbxln_cbll_in','dbxln_cbll_out','dbxln_cbt2_in','dbxln_cbt2_out',
    'dbxln_cbmotor_in','dbxln_cbmotor_out','dbxln_kdtmotor_in','dbxln_kdtmotor_out',
-   't201_ba','t201_ba_ca','t201_ba_ha','t201_cctr_xln_tren','t201_cctr_xln_duoi','t201_cctr_ba_tren','t201_cctr_ba_duoi',
-   'txln_ba','txln_t1_ca','txln_t1_ha','txln_t2_ca','txln_t2_ha',
+   't201_ba','t201_ba_ca','t201_ba_ha','t201_cctr_xln_tren','t201_cctr_xln_duoi','t201_cctr_ba_tren','t201_cctr_ba_duoi','t201_db',
+   'txln_ba','txln_ba2','txln_t1_ca','txln_t1_ha','txln_t2_ca','txln_t2_ha',
    'txln_cctr_vt_tren','txln_cctr_vt_duoi','txln_cctr_ba1_tren','txln_cctr_ba1_duoi',
    'txln_cctr_ll_tren','txln_cctr_ll_duoi','txln_cctr_ba2_tren','txln_cctr_ba2_duoi','txln_ddtk'];
  if (NUMERIC_FIELDS_CLIENT.includes(f) && typeof v === 'string' && /^\d{4}-\d{1,2}-\d{1,2}$/.test(v)) {
@@ -2414,9 +2414,10 @@ function renderTBA(){
 // RUNNING/KĐT MOTOR RUNNING, mỗi cái IN/OUT). Khối "T201" từ 4 cột (CA/HA/CỘT/BA) -> 6 cột
 // (BA-CA/BA-HA + CCTR XLN-TRÊN/DƯỚI + CCTR BA-TRÊN/DƯỚI). Khối "TXLN" từ 9 cột -> 13 cột
 // (T1-CA/HA, T2-CA/HA, rồi CCTR tách 4 nhóm x TRÊN/DƯỚI: VÀO TRẠM/BA1/LIÊN LẠC/BA2, cuối
-// cùng là ĐDTK). Tổng colspan phải = đúng số cột thật: 2+10+7+14=33 cột đo + 6 cột cố định đầu
+// cùng là ĐDTK). Tổng colspan phải = đúng số cột thật: 2+10+8+15=35 cột đo + 6 cột cố định đầu
 // (STT/Đối tượng/Phần tử/Ngày KT/Yêu cầu/ĐVT) + 5 cột cuối (Cảnh báo/Đánh giá/Diễn giải/Kết
 // luận/Ghi chú) = 44 cột, khớp COL_MAP.cdccdcl (ngay:2,nguoi:3...ghi_chu:45; từ 2026-11-22 có thêm cột Người KT) và cdcMap bên Code.gs.
+// (2026-12-27) +1 cột "DB" cuối T201 (col 27), TXLN: "BA" tách thành BA1 (col 28, key txln_ba) + BA2 (col 29, key txln_ba2), "ĐDTK" đổi tên "Đoạn nối vào trạm" (key txln_ddtk, col 42); tổng 46 cột đo+cố định -> ghi_chu = 47.
 // (2026-10-09) +2 cột "BA" (nhiệt độ thùng dầu) đầu T201 và đầu TXLN (data-lb dùng cho nhãn chip cảnh báo).
 function renderCDC(){
  document.getElementById('th').innerHTML=`
@@ -2429,18 +2430,18 @@ function renderCDC(){
   <th rowspan="2" style="min-width:100px">Yêu cầu</th><th rowspan="2" style="min-width:36px">ĐVT</th>
   <th class="h2" colspan="2">Tình trạng</th>
   <th class="h4" colspan="10">DB XLN</th>
-  <th class="h6" colspan="7">T201</th>
-  <th class="h2" colspan="14">TXLN</th>
+  <th class="h6" colspan="8">T201</th>
+  <th class="h2" colspan="15">TXLN</th>
   <th rowspan="2">Cảnh báo</th><th rowspan="2">Đánh giá</th><th rowspan="2">Diễn giải</th><th rowspan="2">Kết luận</th><th rowspan="2">Ghi chú</th>
  </tr>
  <tr>
   <th class="h2">OK</th><th class="h2">NOK</th>
   <th class="h4">CBT1-IN</th><th class="h4">CBT1-OUT</th><th class="h4">CBLL-IN</th><th class="h4">CBLL-OUT</th><th class="h4">CBT2-IN</th><th class="h4">CBT2-OUT</th>
   <th class="h4">CB.RUN-IN</th><th class="h4">CB.RUN-OUT</th><th class="h4">KĐT.RUN-IN</th><th class="h4">KĐT.RUN-OUT</th>
-  <th class="h6" data-lb="T201 BA" title="Nhiệt độ thùng dầu BA (T201)">BA</th><th class="h6">BA-CA</th><th class="h6">BA-HA</th><th class="h6">CCTR XLN-TRÊN</th><th class="h6">CCTR XLN-DƯỚI</th><th class="h6">CCTR BA-TRÊN</th><th class="h6">CCTR BA-DƯỚI</th>
-  <th class="h2" data-lb="TXLN BA" title="Nhiệt độ thùng dầu BA (TXLN)">BA</th><th class="h2">T1-CA</th><th class="h2">T1-HA</th><th class="h2">T2-CA</th><th class="h2">T2-HA</th>
+  <th class="h6" data-lb="T201 BA" title="Nhiệt độ thùng dầu BA (T201)">BA</th><th class="h6">BA-CA</th><th class="h6">BA-HA</th><th class="h6">CCTR XLN-TRÊN</th><th class="h6">CCTR XLN-DƯỚI</th><th class="h6">CCTR BA-TRÊN</th><th class="h6">CCTR BA-DƯỚI</th><th class="h6" data-lb="T201 DB">DB</th>
+  <th class="h2" data-lb="TXLN BA1" title="BA1 (máy 1): ghi nhiệt độ vỏ thùng ở hàng 'Nhiệt độ vỏ thùng', nhiệt độ dầu ở hàng 'Nhiệt độ dầu'">BA1</th><th class="h2" data-lb="TXLN BA2" title="BA2 (máy 2): ghi nhiệt độ vỏ thùng ở hàng 'Nhiệt độ vỏ thùng', nhiệt độ dầu ở hàng 'Nhiệt độ dầu'">BA2</th><th class="h2">T1-CA</th><th class="h2">T1-HA</th><th class="h2">T2-CA</th><th class="h2">T2-HA</th>
   <th class="h2">CCTR VT-TRÊN</th><th class="h2">CCTR VT-DƯỚI</th><th class="h2">CCTR BA1-TRÊN</th><th class="h2">CCTR BA1-DƯỚI</th>
-  <th class="h2">CCTR LL-TRÊN</th><th class="h2">CCTR LL-DƯỚI</th><th class="h2">CCTR BA2-TRÊN</th><th class="h2">CCTR BA2-DƯỚI</th><th class="h2">ĐDTK</th>
+  <th class="h2">CCTR LL-TRÊN</th><th class="h2">CCTR LL-DƯỚI</th><th class="h2">CCTR BA2-TRÊN</th><th class="h2">CCTR BA2-DƯỚI</th><th class="h2" style="min-width:74px">Đoạn nối vào trạm</th>
  </tr>`;
  const tb=document.getElementById('tb');tb.innerHTML='';let ok=0,wa=0;
  CD.forEach((dev,i)=>{
@@ -2459,14 +2460,14 @@ function renderCDC(){
    <td>${nI(i,'dbxln_kdtmotor_in',gv(i,'dbxln_kdtmotor_in'),44)}</td><td>${nI(i,'dbxln_kdtmotor_out',gv(i,'dbxln_kdtmotor_out'),44)}</td>
    <td>${nI(i,'t201_ba',gv(i,'t201_ba'),44)}</td><td>${nI(i,'t201_ba_ca',gv(i,'t201_ba_ca'),44)}</td><td>${nI(i,'t201_ba_ha',gv(i,'t201_ba_ha'),44)}</td>
    <td>${nI(i,'t201_cctr_xln_tren',gv(i,'t201_cctr_xln_tren'),44)}</td><td>${nI(i,'t201_cctr_xln_duoi',gv(i,'t201_cctr_xln_duoi'),44)}</td>
-   <td>${nI(i,'t201_cctr_ba_tren',gv(i,'t201_cctr_ba_tren'),44)}</td><td>${nI(i,'t201_cctr_ba_duoi',gv(i,'t201_cctr_ba_duoi'),44)}</td>
-   <td>${nI(i,'txln_ba',gv(i,'txln_ba'),44)}</td><td>${nI(i,'txln_t1_ca',gv(i,'txln_t1_ca'),44)}</td><td>${nI(i,'txln_t1_ha',gv(i,'txln_t1_ha'),44)}</td>
+   <td>${nI(i,'t201_cctr_ba_tren',gv(i,'t201_cctr_ba_tren'),44)}</td><td>${nI(i,'t201_cctr_ba_duoi',gv(i,'t201_cctr_ba_duoi'),44)}</td><td>${nI(i,'t201_db',gv(i,'t201_db'),44)}</td>
+   <td>${nI(i,'txln_ba',gv(i,'txln_ba'),44)}</td><td>${nI(i,'txln_ba2',gv(i,'txln_ba2'),44)}</td><td>${nI(i,'txln_t1_ca',gv(i,'txln_t1_ca'),44)}</td><td>${nI(i,'txln_t1_ha',gv(i,'txln_t1_ha'),44)}</td>
    <td>${nI(i,'txln_t2_ca',gv(i,'txln_t2_ca'),44)}</td><td>${nI(i,'txln_t2_ha',gv(i,'txln_t2_ha'),44)}</td>
    <td>${nI(i,'txln_cctr_vt_tren',gv(i,'txln_cctr_vt_tren'),44)}</td><td>${nI(i,'txln_cctr_vt_duoi',gv(i,'txln_cctr_vt_duoi'),44)}</td>
    <td>${nI(i,'txln_cctr_ba1_tren',gv(i,'txln_cctr_ba1_tren'),44)}</td><td>${nI(i,'txln_cctr_ba1_duoi',gv(i,'txln_cctr_ba1_duoi'),44)}</td>
    <td>${nI(i,'txln_cctr_ll_tren',gv(i,'txln_cctr_ll_tren'),44)}</td><td>${nI(i,'txln_cctr_ll_duoi',gv(i,'txln_cctr_ll_duoi'),44)}</td>
    <td>${nI(i,'txln_cctr_ba2_tren',gv(i,'txln_cctr_ba2_tren'),44)}</td><td>${nI(i,'txln_cctr_ba2_duoi',gv(i,'txln_cctr_ba2_duoi'),44)}</td>
-   <td>${nI(i,'txln_ddtk',gv(i,'txln_ddtk'),44)}</td>
+   <td>${nI(i,'txln_ddtk',gv(i,'txln_ddtk'),56)}</td>
    <td>${taI(i,'canh_bao',gv(i,'canh_bao'),90)}</td><td>${taI(i,'danh_gia',gv(i,'danh_gia'),64)}</td>
    <td>${taI(i,'dien_giai',gv(i,'dien_giai'),100)}</td><td>${taI(i,'ket_luan',gv(i,'ket_luan'),64)}</td>
    <td>${taI(i,'ghi_chu',gv(i,'ghi_chu'),90)}</td>`;
@@ -3530,7 +3531,7 @@ function renderMonthTable(rowsData){
 // =====================================================================================================
 const PF_PER_PAGE=16;      // số hàng / trang (sheet động cơ)
 const PF_MATRIX_ROWS=15;   // tối đa hàng / trang (sheet ma trận)
-const PF_MAXCOLS=17;       // tối đa cột đo / trang (sheet ma trận)
+const PF_MAXCOLS=18;       // tối đa cột đo / trang (sheet ma trận)
 const PF_MATRIX=['tba','cdccdcl'];
 function pfIsMatrix(tp){return PF_MATRIX.indexOf(tp)>=0;}
 function pfGroups(tp){
@@ -3545,8 +3546,8 @@ function pfGroups(tp){
  }
  if(tp==='cdccdcl'){
   return [{t:'DB XLN',c:[['dbxln_cbt1_in','CBT1-IN'],['dbxln_cbt1_out','CBT1-OUT'],['dbxln_cbll_in','CBLL-IN'],['dbxln_cbll_out','CBLL-OUT'],['dbxln_cbt2_in','CBT2-IN'],['dbxln_cbt2_out','CBT2-OUT'],['dbxln_cbmotor_in','CB.RUN-IN'],['dbxln_cbmotor_out','CB.RUN-OUT'],['dbxln_kdtmotor_in','KĐT.RUN-IN'],['dbxln_kdtmotor_out','KĐT.RUN-OUT']]},
-   {t:'T201',c:[['t201_ba','BA'],['t201_ba_ca','BA-CA'],['t201_ba_ha','BA-HA'],['t201_cctr_xln_tren','CCTR XLN-TRÊN'],['t201_cctr_xln_duoi','CCTR XLN-DƯỚI'],['t201_cctr_ba_tren','CCTR BA-TRÊN'],['t201_cctr_ba_duoi','CCTR BA-DƯỚI']]},
-   {t:'TXLN',c:[['txln_ba','BA'],['txln_t1_ca','T1-CA'],['txln_t1_ha','T1-HA'],['txln_t2_ca','T2-CA'],['txln_t2_ha','T2-HA'],['txln_cctr_vt_tren','CCTR VT-TRÊN'],['txln_cctr_vt_duoi','CCTR VT-DƯỚI'],['txln_cctr_ba1_tren','CCTR BA1-TRÊN'],['txln_cctr_ba1_duoi','CCTR BA1-DƯỚI'],['txln_cctr_ll_tren','CCTR LL-TRÊN'],['txln_cctr_ll_duoi','CCTR LL-DƯỚI'],['txln_cctr_ba2_tren','CCTR BA2-TRÊN'],['txln_cctr_ba2_duoi','CCTR BA2-DƯỚI'],['txln_ddtk','ĐDTK']]}];
+   {t:'T201',c:[['t201_ba','BA'],['t201_ba_ca','BA-CA'],['t201_ba_ha','BA-HA'],['t201_cctr_xln_tren','CCTR XLN-TRÊN'],['t201_cctr_xln_duoi','CCTR XLN-DƯỚI'],['t201_cctr_ba_tren','CCTR BA-TRÊN'],['t201_cctr_ba_duoi','CCTR BA-DƯỚI'],['t201_db','DB']]},
+   {t:'TXLN',c:[['txln_ba','BA1'],['txln_ba2','BA2'],['txln_t1_ca','T1-CA'],['txln_t1_ha','T1-HA'],['txln_t2_ca','T2-CA'],['txln_t2_ha','T2-HA'],['txln_cctr_vt_tren','CCTR VT-TRÊN'],['txln_cctr_vt_duoi','CCTR VT-DƯỚI'],['txln_cctr_ba1_tren','CCTR BA1-TRÊN'],['txln_cctr_ba1_duoi','CCTR BA1-DƯỚI'],['txln_cctr_ll_tren','CCTR LL-TRÊN'],['txln_cctr_ll_duoi','CCTR LL-DƯỚI'],['txln_cctr_ba2_tren','CCTR BA2-TRÊN'],['txln_cctr_ba2_duoi','CCTR BA2-DƯỚI'],['txln_ddtk','Đoạn nối vào trạm']]}];
  }
  const g=[{t:'Dòng điện (A)',c:[['I_U_u','U-UL'],['I_U_l','U-L'],['I_V_u','V-UL'],['I_V_l','V-L'],['I_W_u','W-UL'],['I_W_l','W-L']]},
           {t:'Hộp nối (°C)',c:[['hn_u_t0','U'],['hn_v_t0','V'],['hn_w_t0','W']]}];
@@ -3646,8 +3647,8 @@ function pfRender(){
  document.getElementById('pfm-title').textContent='📷 Nhập số đo từ ảnh phiếu – '+PFI.sn;
  if(PFI.stage===1){
   body.innerHTML=`<div class="pfm-s1">
-   <p style="margin:0 0 8px;font-size:13px">Chọn / chụp ảnh các trang phiếu đo (mỗi trang một ảnh). Chụp thẳng, đủ sáng, thấy đủ 4 góc trang. Ảnh chỉ dùng để đọc, <b>không được lưu</b>.</p>
-   <input type="file" id="pfm-file" accept="image/*" multiple onchange="pfAddFiles(this)" style="font-size:14px">
+   <p style="margin:0 0 8px;font-size:13px">Chọn / chụp ảnh các trang phiếu đo (mỗi trang một ảnh, hoặc 1 file PDF scan nhiều trang). Chụp thẳng, đủ sáng, thấy đủ 4 góc trang. Ảnh chỉ dùng để đọc, <b>không được lưu</b>.</p>
+   <input type="file" id="pfm-file" accept="image/*,application/pdf,.pdf" multiple onchange="pfAddFiles(this)" style="font-size:14px">
    <div id="pfm-list" style="margin-top:10px;display:flex;flex-direction:column;gap:8px"></div></div>`;
   pfRenderList();
   foot.innerHTML=`<button class="btn pri" id="pfm-read" onclick="pfReadAll()" style="padding:10px 18px;font-size:14px">🔍 Đọc ảnh</button><span id="pfm-msg" style="font-size:12px;color:var(--mu);margin-left:10px"></span>`;
@@ -3666,41 +3667,79 @@ function pfRenderList(){
 }
 function pfUpdReadBtn(){const b=document.getElementById('pfm-read');if(b){b.disabled=!!PFI.busy||!PFI.pages.length;b.textContent=PFI.pages.some(p=>p.status==='ok')&&!PFI.pages.some(p=>p.status!=='ok')?'➡ Sang bước đối chiếu':'🔍 Đọc ảnh';}}
 function pfRemovePage(k){if(PFI.busy)return;PFI.pages.splice(k,1);pfRenderList();pfUpdReadBtn();}
-function pfLoadImg(file){   // đọc ảnh (đã xoay theo EXIF) -> {thumb, b64 (jpeg)}
+// Nén 1 nguồn vẽ được (ảnh/canvas) -> {thumb, full, b64}. Ảnh phiếu là chữ đen trên nền trắng nên nén mạnh vẫn đọc tốt;
+// giữ ≤ ~900KB (≈15 mảnh gửi lên) để gửi nhanh + vừa bộ nhớ đệm của Apps Script.
+function pfEncode(src,nw,nh){
+ let cv=null,full='',w=0,h=0;
+ for(const [mx,q] of [[1600,0.72],[1400,0.62],[1200,0.55]]){
+  const sc=Math.min(1,mx/Math.max(nw,nh));
+  w=Math.max(1,Math.round(nw*sc));h=Math.max(1,Math.round(nh*sc));
+  cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d');
+  cx.fillStyle='#fff';cx.fillRect(0,0,w,h);cx.drawImage(src,0,0,w,h);
+  full=cv.toDataURL('image/jpeg',q);
+  if(full.length<=900000)break;
+ }
+ const t=document.createElement('canvas');const ts=Math.min(1,160/Math.max(w,h));t.width=Math.round(w*ts);t.height=Math.round(h*ts);t.getContext('2d').drawImage(cv,0,0,t.width,t.height);
+ return {thumb:t.toDataURL('image/jpeg',0.6),full:full,b64:full.split(',')[1]};
+}
+function pfLoadImg(file){   // đọc ảnh (đã xoay theo EXIF) -> {thumb, full, b64}
  return new Promise((resolve,reject)=>{
   const url=URL.createObjectURL(file),img=new Image();
   img.onload=()=>{
-   try{
-    // Ảnh phiếu là chữ đen trên nền trắng nên nén mạnh vẫn đọc tốt; giữ ≤ ~900KB (≈15 mảnh gửi lên) để gửi nhanh + vừa bộ nhớ đệm của Apps Script
-    let cv=null,full='',w=0,h=0;
-    for(const [mx,q] of [[1600,0.72],[1400,0.62],[1200,0.55]]){
-     const sc=Math.min(1,mx/Math.max(img.naturalWidth,img.naturalHeight));
-     w=Math.max(1,Math.round(img.naturalWidth*sc));h=Math.max(1,Math.round(img.naturalHeight*sc));
-     cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d');
-     cx.fillStyle='#fff';cx.fillRect(0,0,w,h);cx.drawImage(img,0,0,w,h);
-     full=cv.toDataURL('image/jpeg',q);
-     if(full.length<=900000)break;
-    }
-    const t=document.createElement('canvas');const ts=Math.min(1,160/Math.max(w,h));t.width=Math.round(w*ts);t.height=Math.round(h*ts);t.getContext('2d').drawImage(cv,0,0,t.width,t.height);
-    URL.revokeObjectURL(url);
-    resolve({thumb:t.toDataURL('image/jpeg',0.6),full:full,b64:full.split(',')[1]});
-   }catch(e){URL.revokeObjectURL(url);reject(e);}
+   try{const r=pfEncode(img,img.naturalWidth,img.naturalHeight);URL.revokeObjectURL(url);resolve(r);}
+   catch(e){URL.revokeObjectURL(url);reject(e);}
   };
   img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Không mở được ảnh'));};
   img.src=url;
  });
+}
+// File PDF (vd bản scan phiếu): nạp bộ đọc PDF.js từ cdnjs khi cần (chỉ lần đầu chọn PDF), mỗi trang PDF -> 1 ảnh. Tối đa 12 trang.
+const PF_PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+let PF_PDFLIB=null;
+function pfLoadPdfJs(){
+ if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+ if(PF_PDFLIB)return PF_PDFLIB;
+ PF_PDFLIB=new Promise((res,rej)=>{
+  const sc=document.createElement('script');sc.src=PF_PDFJS+'pdf.min.js';
+  sc.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc=PF_PDFJS+'pdf.worker.min.js';res(window.pdfjsLib);}catch(e){PF_PDFLIB=null;rej(e);}};
+  sc.onerror=()=>{PF_PDFLIB=null;rej(new Error('Không tải được bộ đọc PDF (cần có mạng). Hãy chụp ảnh hoặc lưu từng trang thành ảnh JPG/PNG.'));};
+  document.head.appendChild(sc);
+ });
+ return PF_PDFLIB;
+}
+async function pfLoadPdf(file){
+ const lib=await pfLoadPdfJs();
+ const doc=await lib.getDocument({data:await file.arrayBuffer()}).promise;
+ const out=[],n=Math.min(doc.numPages,12);
+ for(let k=1;k<=n;k++){
+  const pg=await doc.getPage(k);
+  const v0=pg.getViewport({scale:1}),sc=1600/Math.max(v0.width,v0.height),vp=pg.getViewport({scale:sc});
+  const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+  const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
+  await pg.render({canvasContext:cx,viewport:vp}).promise;
+  out.push(Object.assign(pfEncode(cv,cv.width,cv.height),{label:' (trang PDF '+k+'/'+doc.numPages+')'}));
+ }
+ return out;
 }
 async function pfAddFiles(inp){
  const files=[...(inp.files||[])];inp.value='';
  const pgs=pfPages();
  for(const f of files){
   try{
-   const r=await pfLoadImg(f);
-   const pn=Math.min(pgs.length,PFI.pages.length+1);   // mặc định: ảnh thứ k = trang k (đổi được nếu chụp lệch thứ tự)
-   PFI.pages.push({name:f.name||'ảnh',thumb:r.thumb,full:r.full,b64:r.b64,status:'new',msg:'chưa đọc',pn});
+   const isPdf=/pdf/i.test(f.type||'')||/\.pdf$/i.test(f.name||'');
+   if(isPdf)showToast('Đang mở file PDF…');
+   const rs=isPdf?await pfLoadPdf(f):[await pfLoadImg(f)];
+   rs.forEach(r=>{
+    const pn=Math.min(pgs.length,PFI.pages.length+1);   // mặc định: ảnh thứ k = trang k (app tự đổi lại theo mã trang AI đọc được trên ảnh)
+    PFI.pages.push({name:(f.name||'ảnh')+(r.label||''),thumb:r.thumb,full:r.full,b64:r.b64,status:'new',msg:'chưa đọc',pn});
+   });
   }catch(e){showToast('⚠ '+(f.name||'ảnh')+': '+e.message,'warn');}
  }
  pfRenderList();pfUpdReadBtn();
+}
+function pfParseMa(ma){   // "620AB9-2" -> {hash:'620AB9', n:2}
+ const m=String(ma||'').toUpperCase().replace(/[^0-9A-Z\-]/g,'').match(/^([0-9A-F]{6})(?:-(\d+))?/);
+ return m?{hash:m[1],n:m[2]?+m[2]:0}:{hash:'',n:0};
 }
 function pfSleep(ms){return new Promise(r=>setTimeout(r,ms));}
 function pfPageOf(pg){const pgs=pfPages();return pgs.matrix?(pgs[(pg.pn||1)-1]||pgs[0]):pgs[0];}   // sheet động cơ: mọi trang cùng bộ cột
@@ -3734,7 +3773,13 @@ async function pfReadAll(){
  PFI.busy=true;pfUpdReadBtn();pfRenderList();
  for(const pg of todo){
   try{
-   const r=await pfSendOne(pg);
+   let r=await pfSendOne(pg);
+   // Phiếu nhiều khối cột: nếu mã trang AI đọc được trên ảnh khác trang đã chọn -> tự đổi sang trang đúng và đọc lại 1 lần (đọc nhầm cột sẽ ra số sai chỗ)
+   const pgsAll=pfPages(),mp=pfParseMa(r.result&&r.result.ma);
+   if(pgsAll.matrix&&pgsAll.nChunks>1&&mp.n&&mp.n!==pg.pn&&mp.n>=1&&mp.n<=pgsAll.length&&pgsAll[mp.n-1].chunk!==pfPageOf(pg).chunk){
+    pg.pn=mp.n;pg.msg='mã trang trên ảnh là '+mp.n+' – tự đổi và đọc lại…';pfRenderList();
+    r=await pfSendOne(pg);
+   }else if(pgsAll.matrix&&mp.n&&mp.n>=1&&mp.n<=pgsAll.length&&mp.n!==pg.pn)pg.pn=mp.n;   // cùng khối cột, chỉ khác khối hàng: không cần đọc lại
    pg.res=r.result;pg.model=r.model;pg.status='ok';pg.msg='đã đọc xong ('+((r.result.rows||[]).length)+' hàng)';
   }catch(e){pg.status='err';pg.msg='Lỗi: '+(e&&e.message||e);}
   pfRenderList();
