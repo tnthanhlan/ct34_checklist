@@ -325,20 +325,20 @@ tr[data-rm="1"] td,tr[data-rm="1"] .ci,tr[data-rm="1"] .ns,tr[data-rm="1"] .tk1{
  #pf-root .pf-page:last-child{page-break-after:auto;break-after:auto}
 }
 #pf-root,#pf-root *{font-family:Arial,Helvetica,sans-serif;color:#000;box-sizing:border-box}
-.pf-top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:.5mm solid #000;padding-bottom:1mm}
-.pf-ttl{font-size:14pt;font-weight:700}.pf-meta{font-size:10pt}.pf-hash{font-family:'Courier New',monospace;font-size:13pt;letter-spacing:1px}
-.pf-hd{display:flex;gap:6mm;align-items:center;font-size:10pt;margin:2mm 0;flex-wrap:nowrap}
+.pf-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;border-bottom:.5mm solid #000;padding-bottom:1mm;gap:0 6mm}
+.pf-ttl{font-size:14pt;font-weight:700;white-space:nowrap}.pf-meta{font-size:9.5pt;margin-left:auto;text-align:right}.pf-hash{font-family:'Courier New',monospace;font-size:13pt;letter-spacing:1px}
+.pf-hd{display:flex;gap:5mm;align-items:center;font-size:10pt;margin:2mm 0;flex-wrap:nowrap}.pf-hd>span{white-space:nowrap}.pf-hd>span.pf-note{white-space:normal}
 .pf-box{display:inline-block;border-bottom:.3mm solid #000;height:5.5mm;vertical-align:bottom}
-.pf-note{font-size:8pt;margin-left:auto;text-align:right;max-width:112mm;line-height:1.15}
+.pf-note{font-size:7.5pt;margin-left:auto;text-align:right;max-width:112mm;line-height:1.15}
 .pf-t{width:283mm;table-layout:fixed;border-collapse:collapse}
 .pf-t th,.pf-t td{border:.3mm solid #000;padding:0 .8mm;overflow:hidden}
 .pf-t th{font-size:7.5pt;background:#e5e5e5;height:5mm;line-height:1.05}
 .pf-t th.pf-sub{font-size:6.5pt;font-weight:600;height:6mm;white-space:normal;line-height:1}
 .pf-t tbody tr{height:9.4mm}
-.pf-t td.pf-tt{text-align:center;font-weight:700;font-size:10pt}
+.pf-t td.pf-tt{text-align:center;font-weight:700;font-size:9pt;padding:0}
 .pf-t td.pf-l{font-size:8.5pt;font-weight:600;line-height:1.1;word-break:break-word}
 .pf-t td.pf-pt{font-weight:400}
-.pf-t td.pf-r{text-align:center;font-size:8.5pt}
+.pf-t td.pf-r{text-align:center;font-size:8pt;padding:0}
 .pf-t th.pf-cd,.pf-t td.pf-cd{border-left:.6mm solid #000;border-right:.6mm solid #000;background:#f4f4f4}
 .pf-foot{font-size:7.5pt;margin-top:1.5mm}
 #pf-modal{display:none;position:fixed;inset:0;z-index:10000;background:#f1f5f9;flex-direction:column;font-size:13px}
@@ -362,10 +362,13 @@ tr[data-rm="1"] td,tr[data-rm="1"] .ci,tr[data-rm="1"] .ns,tr[data-rm="1"] .tk1{
 .pfm-t tr.pf-rw td{background:#fef9c3}.pfm-t tr.pf-re td{opacity:.55}
 .pf-in{width:54px;padding:4px 3px;border:1px solid #cbd5e1;border-radius:4px;font-size:13px;text-align:center}
 .pf-in.pf-unsure,span.pf-unsure{background:#fef08a}.pf-in.pf-bad,span.pf-bad{background:#fecaca;border-color:#dc2626}
-.pf-cdsel{font-size:13px;padding:3px}
+.pf-cdsel{font-size:13px;padding:3px;min-width:64px}
 .pfm-w{background:#fef9c3;border:1px solid #fbbf24;border-radius:6px;padding:6px 8px;margin-bottom:6px;font-size:12px}.pfm-w.pfm-r{background:#fee2e2;border-color:#dc2626}
 .pfm-leg{font-size:11px;color:var(--mu);margin-bottom:5px}.pfm-leg span{padding:0 4px;border-radius:3px}
 .pfm-s1{max-width:640px;margin:0 auto}
+.pfm-sh{font-weight:700;font-size:12px;margin:8px 0 3px;color:#1e3a5f;cursor:pointer}
+.pfm-secs{flex:1;overflow:auto}.pfm-secs .pfm-scroll{margin-bottom:8px;max-height:none}
+.pf-t.pf-mx th.pf-sub{height:10mm;font-size:6pt}.pf-t.pf-mx td.pf-l{font-size:8pt}
 tr.pf-flash td{box-shadow:inset 0 0 0 100px rgba(34,197,94,.18)}
 @media(max-width:900px){.pfm-s2{flex-direction:column}.pfm-ph{flex:0 0 28vh}.pfm-tb{flex:1;min-height:0}}
 
@@ -879,7 +882,7 @@ function showUI() {
 // bên dưới (vd ngày-giờ) - trang đang mở sẽ tự phát hiện: nếu không có dữ liệu chưa lưu thì tự tải
 // lại, còn nếu đang có dữ liệu chưa lưu thì hiện thanh nhắc để họ lưu xong rồi bấm tải lại.
 // =============================================
-const APP_VERSION = '2026-12-27-2';
+const APP_VERSION = '2026-12-27-6';
 // Hiện số phiên bản ở đầu panel trái (☰ trên điện thoại) để biết điện thoại đang chạy bản nào.
 document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('app-ver');if(e)e.textContent='v'+APP_VERSION;});
 // =============================================
@@ -3517,14 +3520,34 @@ function renderMonthTable(rowsData){
 
 // =====================================================================================================
 // PHIẾU ĐO HIỆN TRƯỜNG (in A4) + NHẬP SỐ ĐO TỪ ẢNH CHỤP PHIẾU (2026-12-27)
-//  - Chỉ cho 17 sheet động cơ (motor / motor_z / motor_sling / motor_bom).
-//  - In: phiếu A4 ngang, chỉ các ô SỐ ĐO + ô C/D (Chạy/Dừng). TT trên phiếu = thứ tự thiết bị trong bảng (TT = vị trí hàng, KHÔNG dùng STT sheet vì STT có thể trùng).
+//  - Áp dụng: 17 sheet động cơ (motor / motor_z / motor_sling / motor_bom) + "17 TBA" (tba) + "18 CDCCDCL 6kV" (cdccdcl).
+//  - In: phiếu A4 ngang, chỉ các ô SỐ ĐO (+ ô C/D Chạy/Dừng với sheet động cơ). TT trên phiếu = thứ tự thiết bị/hàng trong bảng (TT = vị trí hàng, KHÔNG dùng STT sheet vì STT có thể trùng).
+//    Sheet dạng ma trận (TBA, CDCCDCL: nhiều cột vị trí đo) chỉ in các hàng có ĐVT (hàng có số đo) và CHIA CỘT thành nhiều trang theo nhóm (mỗi trang ≤ 16 cột) để ô đủ to, khỏi lẫn.
+//    Mỗi trang có mã "<mã mẫu>-<số trang>" (mã mẫu = băm danh sách hàng/cột; đổi cấu trúc sheet -> mã đổi -> ảnh phiếu cũ bị cảnh báo).
 //  - Nhập: chọn/chụp ảnh phiếu -> AI (Gemini, qua Apps Script) đọc -> màn hình đối chiếu (sửa được) -> "Chốt" mới điền vào bảng.
 //    "Chốt" chỉ điền vào bảng trên màn hình (cùng đường đi như gõ tay: tự đóng dấu Ngày/Giờ/Người, tick C->RUN / D->STP); KHÔNG tự lưu lên Sheets,
 //    nhân viên tick nốt OK/NOK rồi bấm "Lưu phiên" như bình thường. Ảnh gốc KHÔNG được lưu ở đâu cả.
 // =====================================================================================================
-const PF_PER_PAGE=16;
-function pfFields(tp){
+const PF_PER_PAGE=16;      // số hàng / trang (sheet động cơ)
+const PF_MATRIX_ROWS=15;   // tối đa hàng / trang (sheet ma trận)
+const PF_MAXCOLS=17;       // tối đa cột đo / trang (sheet ma trận)
+const PF_MATRIX=['tba','cdccdcl'];
+function pfIsMatrix(tp){return PF_MATRIX.indexOf(tp)>=0;}
+function pfGroups(tp){
+ if(tp==='tba'){
+  const g=[{t:'T34.1',c:[['t341_ba','BA']]},{t:'DB34.1.1',c:[['db341_1_mdb','MDB'],['db341_1_db','DB'],['db341_1_out','OUT']]}];
+  for(let k=2;k<=7;k++)g.push({t:'DB34.1.'+k,c:[['db341_'+k+'_mdb','MDB'],['db341_'+k+'_db','DB']]});
+  g.push({t:'T34.1 khác',c:[['cuu_hoa','Cứu hỏa'],['n4p11','N4P11'],['bom_dv','Bơm ĐV']]});
+  g.push({t:'T648',c:[['t648_ba','BA']]});
+  g.push({t:'MDB3.10',c:[['mdb310_1','P2Q11Q1'],['mdb310_2','P2Q21Q1'],['mdb310_3','P2Q31Q1'],['mdb310_4','P2X75']]});
+  for(let k=1;k<=4;k++)g.push({t:'MCC3.10.'+k,c:[['mcc310'+k+'_in','Incoming'],['mcc310'+k+'_mcc','MCC']]});
+  return g;
+ }
+ if(tp==='cdccdcl'){
+  return [{t:'DB XLN',c:[['dbxln_cbt1_in','CBT1-IN'],['dbxln_cbt1_out','CBT1-OUT'],['dbxln_cbll_in','CBLL-IN'],['dbxln_cbll_out','CBLL-OUT'],['dbxln_cbt2_in','CBT2-IN'],['dbxln_cbt2_out','CBT2-OUT'],['dbxln_cbmotor_in','CB.RUN-IN'],['dbxln_cbmotor_out','CB.RUN-OUT'],['dbxln_kdtmotor_in','KĐT.RUN-IN'],['dbxln_kdtmotor_out','KĐT.RUN-OUT']]},
+   {t:'T201',c:[['t201_ba','BA'],['t201_ba_ca','BA-CA'],['t201_ba_ha','BA-HA'],['t201_cctr_xln_tren','CCTR XLN-TRÊN'],['t201_cctr_xln_duoi','CCTR XLN-DƯỚI'],['t201_cctr_ba_tren','CCTR BA-TRÊN'],['t201_cctr_ba_duoi','CCTR BA-DƯỚI']]},
+   {t:'TXLN',c:[['txln_ba','BA'],['txln_t1_ca','T1-CA'],['txln_t1_ha','T1-HA'],['txln_t2_ca','T2-CA'],['txln_t2_ha','T2-HA'],['txln_cctr_vt_tren','CCTR VT-TRÊN'],['txln_cctr_vt_duoi','CCTR VT-DƯỚI'],['txln_cctr_ba1_tren','CCTR BA1-TRÊN'],['txln_cctr_ba1_duoi','CCTR BA1-DƯỚI'],['txln_cctr_ll_tren','CCTR LL-TRÊN'],['txln_cctr_ll_duoi','CCTR LL-DƯỚI'],['txln_cctr_ba2_tren','CCTR BA2-TRÊN'],['txln_cctr_ba2_duoi','CCTR BA2-DƯỚI'],['txln_ddtk','ĐDTK']]}];
+ }
  const g=[{t:'Dòng điện (A)',c:[['I_U_u','U-UL'],['I_U_l','U-L'],['I_V_u','V-UL'],['I_V_l','V-L'],['I_W_u','W-UL'],['I_W_l','W-L']]},
           {t:'Hộp nối (°C)',c:[['hn_u_t0','U'],['hn_v_t0','V'],['hn_w_t0','W']]}];
  if(tp==='motor_z')g.push({t:'DB / CB / KĐT (°C)',c:[['t_db_in','DB-IN'],['t_db_out','DB-OUT'],['t_cb_in','CB-IN'],['t_cb_out','CB-OUT'],['t_kdt_in','KĐT-IN'],['t_kdt_out','KĐT-OUT']]});
@@ -3533,46 +3556,67 @@ function pfFields(tp){
  if(tp==='motor_sling')g.push({t:'Phanh',c:[['phanh_t0','t0 °C'],['phanh_rcoil','Rcoil'],['phanh_udc','Udc'],['phanh_khehoo','Khe hở']]});
  return g;
 }
-function pfFlat(tp){const o=[];pfFields(tp).forEach(g=>g.c.forEach(c=>o.push({k:c[0],label:c[1],grp:g.t})));return o;}
-function pfIsMotor(){return !!(CUR&&DB[CUR]&&isMotorTp(DB[CUR].type)&&CD.length);}
+function pfFlatOf(groups){const o=[];groups.forEach(g=>g.c.forEach(c=>o.push({k:c[0],label:c[1],grp:g.t})));return o;}
+function pfSupported(){return !!(CUR&&DB[CUR]&&(isMotorTp(DB[CUR].type)||pfIsMatrix(DB[CUR].type))&&CD.length);}
 function pfUpdBtns(){
- const on=pfIsMotor();
+ const on=pfSupported();
  ['btn-pf-print','btn-pf-import'].forEach(id=>{const b=document.getElementById(id);if(b)b.style.display=on?'':'none';});
 }
+// Danh sách trang phiếu: mỗi trang = 1 khối cột (chunk) x 1 khối hàng
+function pfPages(){
+ const tp=DB[CUR].type,groups=pfGroups(tp),matrix=pfIsMatrix(tp);
+ let rowIdx=[];CD.forEach((d,i)=>{if(!matrix||String(d.dvt||'').trim())rowIdx.push(i);});
+ if(!rowIdx.length)CD.forEach((d,i)=>rowIdx.push(i));
+ const chunks=[];
+ if(matrix){let cur=[],n=0;groups.forEach(g=>{if(cur.length&&n+g.c.length>PF_MAXCOLS){chunks.push(cur);cur=[];n=0;}cur.push(g);n+=g.c.length;});if(cur.length)chunks.push(cur);}
+ else chunks.push(groups);
+ const per=matrix?PF_MATRIX_ROWS:PF_PER_PAGE,nr=Math.max(1,Math.ceil(rowIdx.length/per)),sz=Math.ceil(rowIdx.length/nr);   // chia đều số hàng giữa các trang (tránh trang chỉ có 1-2 hàng)
+ const rc=[];for(let a=0;a<rowIdx.length;a+=sz)rc.push(rowIdx.slice(a,a+sz));
+ const pages=[];
+ chunks.forEach((ch,ci)=>rc.forEach(rs=>pages.push({groups:ch,flat:pfFlatOf(ch),rows:rs,chunk:ci})));
+ pages.forEach((p,k)=>{p.n=k+1;});
+ pages.matrix=matrix;pages.nChunks=chunks.length;
+ return pages;
+}
+function pfIsHexCode(){return true;}
 function pfHash(){   // mã mẫu: đổi khi danh sách thiết bị / cột đo đổi -> ảnh phiếu cũ không còn khớp
  const tp=DB[CUR].type;
- const s=tp+'|'+CD.map(d=>(d.doi_tuong||'')+'/'+(d.phan_tu||'')+'/'+(d.tram||'')).join(';')+'|'+pfFlat(tp).map(c=>c.k).join(',');
+ const s=tp+'|'+CD.map(d=>(d.doi_tuong||'')+'/'+(d.phan_tu||'')+'/'+(d.tram||'')+'/'+(d.dvt||'')).join(';')+'|'+pfFlatOf(pfGroups(tp)).map(c=>c.k).join(',');
  let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;
  return h.toString(16).toUpperCase().padStart(8,'0').slice(-6);
 }
 function pfEsc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function pfPageTitle(p){return p.groups.map(g=>g.t).join(' · ');}
 function pfBuildForm(){
- const tp=DB[CUR].type,groups=pfFields(tp),flat=pfFlat(tp),n=flat.length,hash=pfHash();
- const isBom=tp==='motor_bom';
- const w=Math.min(12.5,(246-62)/n),label=246-n*w,wDt=+(label*0.62).toFixed(2),wPt=+(label*0.38).toFixed(2);
- const pages=Math.max(1,Math.ceil(CD.length/PF_PER_PAGE));
+ const tp=DB[CUR].type,pages=pfPages(),hash=pfHash(),matrix=pages.matrix,isBom=tp==='motor_bom',hasCD=!matrix;
+ const refsAll=matrix?[{h:'ĐVT',w:8,val:i=>(CD[i]||{}).dvt},{h:'Yêu cầu',w:11,val:i=>getYeuCau(i)}]:[{h:'Đ.mức',w:9,val:i=>getNorminal(i)},{h:'Y/c t°',w:9,val:i=>getYeuCau(i)}];
  let html='';
- for(let p=0;p<pages;p++){
-  const a=p*PF_PER_PAGE,b=Math.min(CD.length,a+PF_PER_PAGE);
+ pages.forEach(p=>{
+  const flat=p.flat,n=flat.length;
+  // Cột tham chiếu (Đ.mức / Y/c t° / ĐVT / Yêu cầu): chỉ in khi trang này có ít nhất 1 hàng có giá trị -> nhường chỗ cho các ô ghi tay
+  const refsP=refsAll.filter(r=>p.rows.some(i=>{const v=r.val(i);return v!=null&&String(v).trim()!=='';}));
+  const fixed=6+refsP.reduce((s,r)=>s+r.w,0)+(hasCD?12:0);
+  const w=Math.min(18,(283-fixed-(matrix?60:50))/n),label=283-fixed-n*w,wDt=+(label*(matrix?0.55:0.68)).toFixed(2),wPt=+(label-wDt).toFixed(2);
+  const rows=p.rows,a=rows[0]+1,b=rows[rows.length-1]+1,code=hash+'-'+p.n;
   let h=`<div class="pf-page"><div class="pf-top"><div class="pf-ttl">PHIẾU ĐO HIỆN TRƯỜNG – ${pfEsc(CUR)}</div>
-   <div class="pf-meta">Trang ${p+1}/${pages} · TT ${a+1}–${b} · <b>Mã mẫu: <span class="pf-hash">${hash}</span></b></div></div>
-   <div class="pf-hd"><span>Ngày: <i class="pf-box" style="width:34mm"></i></span><span>Giờ: <i class="pf-box" style="width:22mm"></i></span><span>Người đo: <i class="pf-box" style="width:62mm"></i></span>
-   <span class="pf-note">C = đang chạy · D = dừng (dừng thì không cần ghi số) · Ghi số rõ, dùng dấu chấm (vd 12.5) · Ô không đo để trống</span></div>
-   <table class="pf-t"><colgroup><col style="width:7mm"><col style="width:${wDt}mm"><col style="width:${wPt}mm"><col style="width:10mm"><col style="width:10mm"><col style="width:10mm">${flat.map(()=>`<col style="width:${w.toFixed(2)}mm">`).join('')}</colgroup>
-   <thead><tr><th rowspan="2">TT</th><th rowspan="2">Đối tượng</th><th rowspan="2">Phần tử</th><th rowspan="2">Đ.mức</th><th rowspan="2">Y/c t°</th><th rowspan="2" class="pf-cd">C / D</th>${groups.map(g=>`<th colspan="${g.c.length}">${pfEsc(g.t)}</th>`).join('')}</tr>
+   <div class="pf-meta">Trang ${p.n}/${pages.length} · TT ${a}–${b}${matrix?' · Cột: '+pfEsc(pfPageTitle(p)):''} · <b>Mã mẫu: <span class="pf-hash">${code}</span></b></div></div>
+   <div class="pf-hd"><span>Ngày: <i class="pf-box" style="width:34mm"></i></span><span>Giờ: <i class="pf-box" style="width:22mm"></i></span><span>Người đo: <i class="pf-box" style="width:50mm"></i></span>
+   <span class="pf-note">${hasCD?'Ô RUN/STP: ghi C nếu đang chạy (RUN), D nếu đang dừng (STP, không cần ghi số) · ':''}Ghi số rõ, dấu chấm (12.5) · Ô không đo để trống${matrix?' · OK/NOK làm trên app':''}</span></div>
+   <table class="pf-t${matrix?' pf-mx':''}"><colgroup><col style="width:6mm"><col style="width:${wDt}mm"><col style="width:${wPt}mm">${refsP.map(r=>`<col style="width:${r.w}mm">`).join('')}${hasCD?'<col style="width:12mm">':''}${flat.map(()=>`<col style="width:${w.toFixed(2)}mm">`).join('')}</colgroup>
+   <thead><tr><th rowspan="2">TT</th><th rowspan="2">Đối tượng</th><th rowspan="2">Phần tử</th>${refsP.map(r=>`<th rowspan="2">${r.h}</th>`).join('')}${hasCD?'<th rowspan="2" class="pf-cd">C = RUN<br>D = STP</th>':''}${p.groups.map(g=>`<th colspan="${g.c.length}">${pfEsc(g.t)}</th>`).join('')}</tr>
    <tr>${flat.map(c=>`<th class="pf-sub">${pfEsc(c.label).replace(/-/g,'-<wbr>')}</th>`).join('')}</tr></thead><tbody>`;
-  for(let i=a;i<b;i++){
+  rows.forEach(i=>{
    const d=CD[i]||{},nm=getNorminal(i),yc=getYeuCau(i);
    const dt=(isBom&&d.tram?pfEsc(d.tram)+' · ':'')+pfEsc(d.doi_tuong||'');
-   h+=`<tr><td class="pf-tt">${i+1}</td><td class="pf-l">${dt}</td><td class="pf-l pf-pt">${pfEsc(d.phan_tu||'')}</td><td class="pf-r">${pfEsc(nm==null?'':nm)}</td><td class="pf-r">${pfEsc(yc==null?'':yc)}</td><td class="pf-cd"></td>${flat.map(()=>'<td></td>').join('')}</tr>`;
-  }
-  h+=`</tbody></table><div class="pf-foot">Mã mẫu ${hash} · in ngày ${new Date().toLocaleDateString('vi-VN')} · Sau khi ghi xong: chụp ảnh nguyên trang (thẳng, đủ sáng, thấy đủ 4 góc) rồi nhập qua nút "📷 Nhập từ ảnh" trên app.</div></div>`;
+   h+=`<tr><td class="pf-tt">${i+1}</td><td class="pf-l">${dt}</td><td class="pf-l pf-pt">${pfEsc(d.phan_tu||'')}</td>${refsP.map(r=>{const v=r.val(i);return `<td class="pf-r">${pfEsc(v==null?'':v)}</td>`;}).join('')}${hasCD?'<td class="pf-cd"></td>':''}${flat.map(()=>'<td></td>').join('')}</tr>`;
+  });
+  h+=`</tbody></table><div class="pf-foot">Mã mẫu ${code} · in ngày ${new Date().toLocaleDateString('vi-VN')} · Sau khi ghi xong: chụp ảnh nguyên trang (thẳng, đủ sáng, thấy đủ 4 góc) rồi nhập qua nút "📷 Nhập từ ảnh" trên app${pages.length>1?' (nếu phiếu có nhiều trang thì chụp từng trang một ảnh)':''}.</div></div>`;
   html+=h;
- }
+ });
  return html;
 }
 function pfPrint(){
- if(!pfIsMotor()){showToast('⚠ Chỉ in phiếu cho các sheet động cơ','warn');return;}
+ if(!pfSupported()){showToast('⚠ Sheet này chưa hỗ trợ in phiếu','warn');return;}
  let root=document.getElementById('pf-root');if(root)root.remove();
  root=document.createElement('div');root.id='pf-root';root.innerHTML=pfBuildForm();document.body.appendChild(root);
  const done=()=>{const r=document.getElementById('pf-root');if(r)r.remove();window.removeEventListener('afterprint',done);};
@@ -3581,7 +3625,7 @@ function pfPrint(){
 }
 
 // ---------- NHẬP TỪ ẢNH ----------
-let PFI=null;   // {sn, tp, flat, pages:[{name,thumb,full,status,msg,res,model}], rows:{tt:{...}}, hash, hdr:{}}
+let PFI=null;   // {sn,tp,pages:[ảnh {name,thumb,full,b64,status,msg,res,model,pn}],sections:[{photo,page,rows:{tt:{...}}}],hash,hdr,stage}
 const PF_CHUNK=60000;
 function pfEnsureModal(){
  let m=document.getElementById('pf-modal');if(m)return m;
@@ -3593,8 +3637,8 @@ function pfClose(){
  const m=document.getElementById('pf-modal');if(m)m.style.display='none';
 }
 function pfOpenImport(){
- if(!pfIsMotor()){showToast('⚠ Chỉ nhập từ ảnh cho các sheet động cơ','warn');return;}
- if(!PFI||PFI.sn!==CUR||PFI.applied){PFI={sn:CUR,tp:DB[CUR].type,flat:pfFlat(DB[CUR].type),pages:[],rows:{},hash:'',hdr:{},stage:1};}
+ if(!pfSupported()){showToast('⚠ Sheet này chưa hỗ trợ nhập từ ảnh','warn');return;}
+ if(!PFI||PFI.sn!==CUR||PFI.applied){PFI={sn:CUR,tp:DB[CUR].type,pages:[],sections:[],hash:'',hdr:{},stage:1};}
  const m=pfEnsureModal();m.style.display='flex';pfRender();
 }
 function pfRender(){
@@ -3610,15 +3654,19 @@ function pfRender(){
   pfUpdReadBtn();
  } else pfRenderVerify();
 }
+function pfPageSel(k,p){   // chọn trang phiếu cho ảnh (chỉ khi phiếu có nhiều khối cột khác nhau)
+ const pgs=pfPages();if(!pgs.matrix||pgs.nChunks<2)return '';
+ return `<label style="font-size:12px">Ảnh này là <select onchange="PFI.pages[${k}].pn=+this.value;pfRenderList()" ${PFI.busy||p.status==='ok'?'disabled':''}>${pgs.map(q=>`<option value="${q.n}" ${p.pn===q.n?'selected':''}>trang ${q.n}/${pgs.length} (${pfEsc(pfPageTitle(q))}; TT ${q.rows[0]+1}–${q.rows[q.rows.length-1]+1})</option>`).join('')}</select></label>`;
+}
 function pfRenderList(){
  const l=document.getElementById('pfm-list');if(!l)return;
  l.innerHTML=PFI.pages.map((p,k)=>`<div style="display:flex;gap:10px;align-items:center;border:1px solid var(--bd);border-radius:8px;padding:6px;background:#fff">
-  <img src="${p.thumb}" style="height:64px;width:64px;object-fit:cover;border-radius:4px"><div style="flex:1;font-size:12px"><b>Ảnh ${k+1}</b> · ${pfEsc(p.name)}<br><span style="color:${p.status==='err'?'#b91c1c':p.status==='ok'?'#166534':'var(--mu)'}">${pfEsc(p.msg||'chưa đọc')}</span></div>
+  <img src="${p.thumb}" style="height:64px;width:64px;object-fit:cover;border-radius:4px"><div style="flex:1;font-size:12px"><b>Ảnh ${k+1}</b> · ${pfEsc(p.name)}<br>${pfPageSel(k,p)}<span style="display:block;color:${p.status==='err'?'#b91c1c':p.status==='ok'?'#166534':'var(--mu)'}">${pfEsc(p.msg||'chưa đọc')}</span></div>
   <button class="btn" onclick="pfRemovePage(${k})" ${PFI.busy?'disabled':''}>✖</button></div>`).join('');
 }
 function pfUpdReadBtn(){const b=document.getElementById('pfm-read');if(b){b.disabled=!!PFI.busy||!PFI.pages.length;b.textContent=PFI.pages.some(p=>p.status==='ok')&&!PFI.pages.some(p=>p.status!=='ok')?'➡ Sang bước đối chiếu':'🔍 Đọc ảnh';}}
 function pfRemovePage(k){if(PFI.busy)return;PFI.pages.splice(k,1);pfRenderList();pfUpdReadBtn();}
-function pfLoadImg(file){   // đọc ảnh (đã xoay theo EXIF) -> {thumb, b64 (jpeg, cạnh dài ≤1800px)}
+function pfLoadImg(file){   // đọc ảnh (đã xoay theo EXIF) -> {thumb, b64 (jpeg)}
  return new Promise((resolve,reject)=>{
   const url=URL.createObjectURL(file),img=new Image();
   img.onload=()=>{
@@ -3644,17 +3692,22 @@ function pfLoadImg(file){   // đọc ảnh (đã xoay theo EXIF) -> {thumb, b64
 }
 async function pfAddFiles(inp){
  const files=[...(inp.files||[])];inp.value='';
+ const pgs=pfPages();
  for(const f of files){
-  try{const r=await pfLoadImg(f);PFI.pages.push({name:f.name||'ảnh',thumb:r.thumb,full:r.full,b64:r.b64,status:'new',msg:'chưa đọc'});}
-  catch(e){showToast('⚠ '+(f.name||'ảnh')+': '+e.message,'warn');}
+  try{
+   const r=await pfLoadImg(f);
+   const pn=Math.min(pgs.length,PFI.pages.length+1);   // mặc định: ảnh thứ k = trang k (đổi được nếu chụp lệch thứ tự)
+   PFI.pages.push({name:f.name||'ảnh',thumb:r.thumb,full:r.full,b64:r.b64,status:'new',msg:'chưa đọc',pn});
+  }catch(e){showToast('⚠ '+(f.name||'ảnh')+': '+e.message,'warn');}
  }
  pfRenderList();pfUpdReadBtn();
 }
 function pfSleep(ms){return new Promise(r=>setTimeout(r,ms));}
-async function pfSendOne(pg){   // gửi 1 ảnh (chia mảnh) rồi gọi đọc; trả về {rows,...} hoặc ném lỗi
+function pfPageOf(pg){const pgs=pfPages();return pgs.matrix?(pgs[(pg.pn||1)-1]||pgs[0]):pgs[0];}   // sheet động cơ: mọi trang cùng bộ cột
+async function pfSendOne(pg){   // gửi 1 ảnh (chia mảnh) rồi gọi đọc; trả về {result,...} hoặc ném lỗi
  const job=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
- const b64=pg.b64,n=Math.ceil(b64.length/PF_CHUNK);
- const meta={cols:PFI.flat.map(c=>({k:c.k,label:c.label,grp:c.grp})),nrows:CD.length};
+ const b64=pg.b64,n=Math.ceil(b64.length/PF_CHUNK),P=pfPageOf(pg);
+ const meta={cols:P.flat.map(c=>({k:c.k,label:c.label,grp:c.grp})),nrows:CD.length,hasCD:!pfIsMatrix(PFI.tp)};
  const sendChunk=idx=>callAPI('imgChunk',{},{job,idx,n,data:b64.slice(idx*PF_CHUNK,(idx+1)*PF_CHUNK),...(idx===0?{meta}:{})},null,45000);
  pg.msg='đang gửi ảnh…';pfRenderList();
  const idxs=[...Array(n).keys()];
@@ -3703,31 +3756,42 @@ function pfParseCell(raw){
  return {txt:c,unsure:unsure,bad:!ok};
 }
 function pfNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]/g,'');}
+function pfNameWarn(rd,d){
+ const r=pfNorm(rd);if(!r)return false;
+ const a=pfNorm(d.doi_tuong),b=pfNorm(d.phan_tu),opts=[a,b,a+b,b+a].filter(Boolean);
+ if(!opts.length)return false;
+ return !opts.some(o=>o.indexOf(r)>=0||r.indexOf(o)>=0);
+}
 function pfMerge(){
- const rows={},dup=[];let hash='';const hdr={};
+ const sections=[],dup=[];let hash='';const hdr={},pageWarn=[];
+ const matrix=pfIsMatrix(PFI.tp),hasCD=!matrix,today=todayIso();
  PFI.pages.forEach((pg,pi)=>{
-  const r=pg.res||{};
-  if(r.ma&&!hash)hash=String(r.ma).replace(/[^0-9A-Za-z]/g,'').toUpperCase();
+  const r=pg.res||{},P=pfPageOf(pg);
+  const mm=String(r.ma||'').toUpperCase().replace(/[^0-9A-Z\-]/g,'').match(/^([0-9A-F]{6})(?:-(\d+))?/);
+  if(mm){
+   if(!hash)hash=mm[1];
+   if(matrix&&mm[2]&&+mm[2]!==(pg.pn||1))pageWarn.push('Ảnh '+(pi+1)+': mã trang trên ảnh là '+mm[2]+' nhưng bạn chọn trang '+(pg.pn||1)+' – kiểm tra lại chọn đúng trang chưa (AI có thể gán nhầm cột)');
+  }else if(!hash&&r.ma)hash=String(r.ma).replace(/[^0-9A-Za-z]/g,'').toUpperCase().slice(0,6);
   ['ngay','gio','nguoi'].forEach(k=>{if(r[k]&&!hdr[k])hdr[k]=String(r[k]).trim();});
+  const sec={photo:pi,page:P,flat:P.flat,groups:P.groups,rows:{}};
   (r.rows||[]).forEach(x=>{
    const tt=parseInt(x.tt,10);if(!(tt>=1&&tt<=CD.length))return;
-   if(rows[tt])dup.push(tt);
+   if(matrix&&P.rows.indexOf(tt-1)<0)return;     // TT không thuộc trang này -> bỏ
+   if(sec.rows[tt])dup.push(tt);
    const cells={};
-   PFI.flat.forEach((c,ci)=>{cells[c.k]=pfParseCell((x.v||[])[ci]);});
-   const cd=String(x.cd||'').trim().toUpperCase().charAt(0);
-   rows[tt]={tt,page:pi,name:x.name||'',cd:(cd==='C'||cd==='D')?cd:'',cells};
+   P.flat.forEach((c,ci)=>{cells[c.k]=pfParseCell((x.v||[])[ci]);});
+   let cd=hasCD?String(x.cd||'').trim().toUpperCase().charAt(0):'';
+   if(cd==='R')cd='C';else if(cd==='S')cd='D';     // chấp nhận cả R(UN)/S(TP) nếu người ghi viết theo chữ đầu của RUN/STP
+   const o={tt,photo:pi,name:x.name||'',cd:(cd==='C'||cd==='D')?cd:'',cells};
+   o.nameWarn=pfNameWarn(o.name,CD[tt-1]||{});
+   o.hasToday=(stampIso(effVal(tt-1,'ngay'))===today)&&rowHasData(tt-1);
+   const any=o.cd||P.flat.some(c=>o.cells[c.k].txt!=='');
+   o.take=!!any&&!o.hasToday;o.empty=!any;
+   sec.rows[tt]=o;
   });
+  sections.push(sec);
  });
- const today=todayIso();
- Object.keys(rows).forEach(tt=>{
-  const o=rows[tt],i=tt-1;
-  const nmDev=pfNorm((CD[i]||{}).doi_tuong),nmRd=pfNorm(o.name);
-  o.nameWarn=!!(nmRd&&nmDev&&nmRd.indexOf(nmDev)<0&&nmDev.indexOf(nmRd)<0);
-  o.hasToday=(stampIso(effVal(i,'ngay'))===today)&&rowHasData(i);
-  const any=o.cd||PFI.flat.some(c=>o.cells[c.k].txt!=='');
-  o.take=any&&!o.hasToday;o.empty=!any;
- });
- PFI.rows=rows;PFI.hash=hash;PFI.dup=dup;
+ PFI.sections=sections;PFI.hash=hash;PFI.dup=dup;PFI.pageWarn=pageWarn;
  const h=PFI.hdr;
  h.nguoi=hdr.nguoi||h.nguoi||lastNguoi();
  const gm=String(hdr.gio||'').match(/(\d{1,2})\s*[:hH.]\s*(\d{2})/);
@@ -3738,7 +3802,9 @@ function pfCellCls(k,c,tt){
  if(c.bad)return 'pf-bad';
  const v=parseFloat(c.txt);
  if(c.txt!==''&&!isNaN(v)){
-  if(/^I_/.test(k)){const nm=parseFloat(String(getNorminal(tt-1)||'').replace(',','.'));if(v<0||(nm>0&&v>nm*3)||v>3000)return 'pf-bad';}
+  const d=CD[tt-1]||{};
+  if(pfIsMatrix(PFI.tp)){if(v<0||(/°\s*C/i.test(String(d.dvt||''))&&v>250))return 'pf-bad';}
+  else if(/^I_/.test(k)){const nm=parseFloat(String(getNorminal(tt-1)||'').replace(',','.'));if(v<0||(nm>0&&v>nm*3)||v>3000)return 'pf-bad';}
   else if(k==='phanh_rcoil'||k==='phanh_udc'||k==='phanh_khehoo'){if(v<0)return 'pf-bad';}
   else if(v<0||v>250)return 'pf-bad';
  }
@@ -3746,37 +3812,43 @@ function pfCellCls(k,c,tt){
 }
 function pfRenderVerify(){
  const body=document.getElementById('pfm-body'),foot=document.getElementById('pfm-foot');
- const flat=PFI.flat,tp=PFI.tp,groups=pfFields(tp);
- const tts=Object.keys(PFI.rows).map(Number).sort((a,b)=>a-b);
+ const matrix=pfIsMatrix(PFI.tp),tp=PFI.tp;
  const cur=pfHash();
  let warn='';
  if(!PFI.hash)warn+=`<div class="pfm-w">⚠ Không đọc được <b>Mã mẫu</b> trên ảnh – hãy tự đối chiếu tên thiết bị từng hàng.</div>`;
  else if(PFI.hash!==cur)warn+=`<div class="pfm-w pfm-r">⛔ Mã mẫu trên ảnh (<b>${pfEsc(PFI.hash)}</b>) KHÁC mã mẫu hiện tại (<b>${cur}</b>): danh sách thiết bị/cột của sheet đã đổi từ lúc in phiếu, số thứ tự có thể bị lệch hàng. Nên in lại phiếu mới; nếu vẫn nhập thì phải đối chiếu từng tên thiết bị.</div>`;
- if(PFI.dup&&PFI.dup.length)warn+=`<div class="pfm-w">⚠ TT ${[...new Set(PFI.dup)].join(', ')} xuất hiện ở nhiều ảnh – lấy theo ảnh đọc sau cùng.</div>`;
+ (PFI.pageWarn||[]).forEach(w=>{warn+=`<div class="pfm-w pfm-r">⛔ ${pfEsc(w)}</div>`;});
+ if(PFI.dup&&PFI.dup.length)warn+=`<div class="pfm-w">⚠ TT ${[...new Set(PFI.dup)].join(', ')} xuất hiện 2 lần trong cùng 1 ảnh – lấy theo lần đọc sau cùng.</div>`;
  const pd=stampIso(PFI.paperDate||'');
  if(pd&&pd!==todayIso())warn+=`<div class="pfm-w">⚠ Ngày ghi trên phiếu (${pfEsc(PFI.paperDate)}) khác hôm nay – app vẫn đóng dấu Ngày = hôm nay.</div>`;
- const nmW=tts.filter(t=>PFI.rows[t].nameWarn);
- if(nmW.length)warn+=`<div class="pfm-w pfm-r">⛔ Tên đối tượng AI đọc được khác tên trong app ở TT ${nmW.join(', ')} (hàng tô vàng) – kiểm tra xem ảnh có bị lệch hàng không.</div>`;
- const tHead=`<tr><th rowspan="2">Nhận</th><th rowspan="2">TT</th><th rowspan="2" style="min-width:120px;text-align:left">Thiết bị</th><th rowspan="2">C/D</th>${groups.map(g=>`<th colspan="${g.c.length}">${pfEsc(g.t)}</th>`).join('')}</tr><tr>${flat.map(c=>`<th>${pfEsc(c.label)}</th>`).join('')}</tr>`;
- const tBody=tts.map(t=>{
-  const o=PFI.rows[t],d=CD[t-1]||{};
-  return `<tr id="pfr-${t}" class="${o.nameWarn?'pf-rw':''}${o.empty?' pf-re':''}" onclick="pfShowPage(${o.page})"><td><input type="checkbox" ${o.take?'checked':''} onchange="PFI.rows[${t}].take=this.checked;pfCount()"></td><td><b>${t}</b></td>
-   <td style="text-align:left;font-size:11px;white-space:nowrap">${pfEsc((tp==='motor_bom'&&d.tram?d.tram+' · ':'')+(d.doi_tuong||''))} <span style="color:var(--mu)">${pfEsc(d.phan_tu||'')}</span>${o.hasToday?'<br><span style="color:#b45309">đã có dữ liệu hôm nay – bỏ chọn "Nhận" nếu không muốn ghi đè</span>':''}${o.nameWarn?`<br><span style="color:#b91c1c">AI đọc tên: ${pfEsc(o.name)}</span>`:''}</td>
-   <td><select class="pf-cdsel" onchange="PFI.rows[${t}].cd=this.value"><option value="" ${o.cd===''?'selected':''}>–</option><option value="C" ${o.cd==='C'?'selected':''}>C</option><option value="D" ${o.cd==='D'?'selected':''}>D</option></select></td>
-   ${flat.map(c=>{const x=o.cells[c.k];return `<td><input class="pf-in ${pfCellCls(c.k,x,t)}" value="${pfEsc(x.txt)}" inputmode="decimal" oninput="pfEditCell(${t},'${c.k}',this)"></td>`;}).join('')}</tr>`;
+ const nmW=[];PFI.sections.forEach(s=>Object.values(s.rows).forEach(o=>{if(o.nameWarn)nmW.push(o.tt);}));
+ if(nmW.length)warn+=`<div class="pfm-w pfm-r">⛔ Tên đối tượng AI đọc được khác tên trong app ở TT ${[...new Set(nmW)].join(', ')} (hàng tô vàng) – kiểm tra xem ảnh có bị lệch hàng không.</div>`;
+ const secHtml=PFI.sections.map((sec,si)=>{
+  const tts=Object.keys(sec.rows).map(Number).sort((a,b)=>a-b);
+  const tHead=`<tr><th rowspan="2">Nhận</th><th rowspan="2">TT</th><th rowspan="2" style="min-width:120px;text-align:left">Thiết bị</th>${matrix?'':'<th rowspan="2">RUN / STP</th>'}${sec.groups.map(g=>`<th colspan="${g.c.length}">${pfEsc(g.t)}</th>`).join('')}</tr><tr>${sec.flat.map(c=>`<th>${pfEsc(c.label)}</th>`).join('')}</tr>`;
+  const tBody=tts.map(t=>{
+   const o=sec.rows[t],d=CD[t-1]||{};
+   return `<tr id="pfr-${si}-${t}" class="${o.nameWarn?'pf-rw':''}${o.empty?' pf-re':''}" onclick="pfShowPage(${sec.photo})"><td><input type="checkbox" ${o.take?'checked':''} onchange="PFI.sections[${si}].rows[${t}].take=this.checked;pfCount()"></td><td><b>${t}</b></td>
+    <td style="text-align:left;font-size:11px;white-space:nowrap">${pfEsc((tp==='motor_bom'&&d.tram?d.tram+' · ':'')+(d.doi_tuong||''))} <span style="color:var(--mu)">${pfEsc(d.phan_tu||'')}</span>${o.hasToday?'<br><span style="color:#b45309">đã có dữ liệu hôm nay – bỏ chọn "Nhận" nếu không muốn ghi đè</span>':''}${o.nameWarn?`<br><span style="color:#b91c1c">AI đọc tên: ${pfEsc(o.name)}</span>`:''}</td>
+    ${matrix?'':`<td><select class="pf-cdsel" onchange="PFI.sections[${si}].rows[${t}].cd=this.value"><option value="" ${o.cd===''?'selected':''}>–</option><option value="C" ${o.cd==='C'?'selected':''}>RUN</option><option value="D" ${o.cd==='D'?'selected':''}>STP</option></select></td>`}
+    ${sec.flat.map(c=>{const x=o.cells[c.k];return `<td><input class="pf-in ${pfCellCls(c.k,x,t)}" value="${pfEsc(x.txt)}" inputmode="decimal" oninput="pfEditCell(${si},${t},'${c.k}',this)"></td>`;}).join('')}</tr>`;
+  }).join('');
+  const ttl=PFI.sections.length>1||matrix?`<div class="pfm-sh" onclick="pfShowPage(${sec.photo})">Ảnh ${sec.photo+1}${matrix?' – trang '+(PFI.pages[sec.photo].pn||1)+': '+pfEsc(pfPageTitle(sec.page)):''}</div>`:'';
+  return `${ttl}<div class="pfm-scroll"><table class="pfm-t"><thead>${tHead}</thead><tbody>${tBody||'<tr><td colspan="99" style="padding:20px">Không đọc được hàng nào trong ảnh này – chụp lại rõ hơn.</td></tr>'}</tbody></table></div>`;
  }).join('');
  body.innerHTML=`<div class="pfm-s2"><div class="pfm-ph"><div id="pfm-tabs"></div><div id="pfm-photo"><img id="pfm-img" onclick="this.classList.toggle('pfm-zoom')" title="Bấm để phóng to/thu nhỏ"></div></div>
-  <div class="pfm-tb">${warn}<div class="pfm-leg"><span class="pf-unsure">vàng</span> = AI không chắc · <span class="pf-bad">đỏ</span> = giá trị bất thường · Bấm vào hàng để xem ảnh trang tương ứng · Sửa trực tiếp vào ô nếu AI đọc sai</div>
-  <div class="pfm-scroll"><table class="pfm-t"><thead>${tHead}</thead><tbody>${tBody||'<tr><td colspan="99" style="padding:20px">Không đọc được hàng nào – chụp lại rõ hơn.</td></tr>'}</tbody></table></div></div></div>`;
+  <div class="pfm-tb">${warn}<div class="pfm-leg"><span class="pf-unsure">vàng</span> = AI không chắc · <span class="pf-bad">đỏ</span> = giá trị bất thường · Bấm vào hàng để xem ảnh tương ứng · Sửa trực tiếp vào ô nếu AI đọc sai</div>
+  <div class="pfm-secs">${secHtml}</div></div></div>`;
  const h=PFI.hdr;
  foot.innerHTML=`<div class="pfm-f1"><span>Ngày: <b>hôm nay</b></span><label>Giờ <input id="pfh-gio" value="${pfEsc(h.gio||'')}" placeholder="tự động" style="width:70px" maxlength="5"></label><label>Người <input id="pfh-ng" value="${pfEsc(h.nguoi||'')}" style="width:110px"></label>
   <span id="pfm-cnt" style="font-weight:600"></span></div><div class="pfm-f2"><button class="btn" onclick="PFI.stage=1;pfRender()">⬅ Về chọn ảnh</button><button class="btn pri" onclick="pfApply()" style="padding:10px 18px;font-size:14px">✅ Chốt – điền vào bảng</button></div>`;
  pfRenderTabs();pfShowPage(0);pfCount();
 }
-function pfEditCell(t,k,el){
- const c=pfParseCell(el.value);PFI.rows[t].cells[k]={txt:c.txt!==''||el.value.trim()===''?c.txt:'',unsure:false,bad:c.bad};
- PFI.rows[t].cells[k].txt=c.bad?el.value.trim():c.txt;PFI.rows[t].cells[k].bad=c.bad;
- el.className='pf-in '+pfCellCls(k,PFI.rows[t].cells[k],t);
+function pfEditCell(si,t,k,el){
+ const c=pfParseCell(el.value);
+ const x={txt:c.bad?el.value.trim():c.txt,unsure:false,bad:c.bad};
+ PFI.sections[si].rows[t].cells[k]=x;
+ el.className='pf-in '+pfCellCls(k,x,t);
 }
 function pfRenderTabs(){
  const tb=document.getElementById('pfm-tabs');if(!tb)return;
@@ -3789,8 +3861,8 @@ function pfShowPage(k){
 }
 function pfCount(){
  const el=document.getElementById('pfm-cnt');if(!el)return;
- const n=Object.values(PFI.rows).filter(o=>o.take).length;
- el.textContent='Sẽ điền '+n+' hàng';
+ const set=new Set();PFI.sections.forEach(s=>Object.values(s.rows).forEach(o=>{if(o.take)set.add(o.tt);}));
+ el.textContent='Sẽ điền '+set.size+' hàng';
 }
 function pfSetInput(i,f,val){
  const el=document.querySelector('#r'+i+' [data-f="'+f+'"]');if(!el)return false;
@@ -3798,35 +3870,38 @@ function pfSetInput(i,f,val){
 }
 function pfApply(){
  if(CUR!==PFI.sn){showToast('⚠ Đã đổi sang sheet khác – mở lại đúng sheet "'+PFI.sn+'" rồi nhập lại','warn');return;}
- const bad=[];Object.values(PFI.rows).forEach(o=>{if(o.take)PFI.flat.forEach(c=>{if(o.cells[c.k].bad)bad.push('TT '+o.tt+' – '+c.label);});});
+ const bad=[];PFI.sections.forEach(sec=>Object.values(sec.rows).forEach(o=>{if(o.take)sec.flat.forEach(c=>{if(o.cells[c.k].bad)bad.push('TT '+o.tt+' – '+c.label);});}));
  if(bad.length){alert('Còn ô chứa giá trị không phải số, hãy sửa hoặc xóa trước khi chốt:\n'+bad.slice(0,12).join('\n'));return;}
  const gio=(document.getElementById('pfh-gio').value||'').trim(),ng=(document.getElementById('pfh-ng').value||'').trim();
  const gm=gio.match(/^(\d{1,2})[:hH.](\d{2})$/);
  const gioN=gm?gm[1].padStart(2,'0')+':'+gm[2]:'';
  if(gio&&!gioN){alert('Giờ chưa đúng dạng hh:mm (để trống = tự lấy giờ hiện tại)');return;}
- let nRows=0,nVals=0,nStop=0;const first=[];
- const tts=Object.keys(PFI.rows).map(Number).sort((a,b)=>a-b);
- tts.forEach(t=>{
-  const o=PFI.rows[t];if(!o.take)return;
-  const i=t-1;if(!CD[i])return;
-  if(ng)pfSetInput(i,'nguoi',ng);
-  if(gioN)pfSetInput(i,'gio',gioN);
-  if(o.cd){
-   const fld=o.cd==='C'?'run':'stp';
-   const el=document.querySelector('#r'+i+' .tk1[data-f="'+fld+'"]');
-   if(el&&!(el.classList.contains('run-on')||el.classList.contains('stp-on')))el.click();
-  }
-  if(o.cd==='D'){nStop++;}
-  else{
-   PFI.flat.forEach(c=>{const x=o.cells[c.k];if(x.txt!==''&&!x.bad){if(pfSetInput(i,c.k,x.txt))nVals++;}});
-  }
-  nRows++;first.push(i);
-  const tr=document.getElementById('r'+i);if(tr){tr.classList.add('pf-flash');setTimeout(()=>tr.classList.remove('pf-flash'),6000);}
+ let nVals=0,nStop=0;const rowsDone=new Set(),stopped=new Set(),first=[];
+ PFI.sections.forEach(sec=>{
+  Object.keys(sec.rows).map(Number).sort((a,b)=>a-b).forEach(t=>{
+   const o=sec.rows[t];if(!o.take)return;
+   const i=t-1;if(!CD[i])return;
+   if(!rowsDone.has(i)){
+    if(ng)pfSetInput(i,'nguoi',ng);
+    if(gioN)pfSetInput(i,'gio',gioN);
+   }
+   if(o.cd){
+    const fld=o.cd==='C'?'run':'stp';
+    const el=document.querySelector('#r'+i+' .tk1[data-f="'+fld+'"]');
+    if(el&&!(el.classList.contains('run-on')||el.classList.contains('stp-on')))el.click();
+   }
+   if(o.cd==='D'){if(!stopped.has(i)){stopped.add(i);nStop++;}}
+   else{
+    sec.flat.forEach(c=>{const x=o.cells[c.k];if(x.txt!==''&&!x.bad){if(pfSetInput(i,c.k,x.txt))nVals++;}});
+   }
+   if(!rowsDone.has(i)){rowsDone.add(i);first.push(i);}
+   const tr=document.getElementById('r'+i);if(tr){tr.classList.add('pf-flash');setTimeout(()=>tr.classList.remove('pf-flash'),6000);}
+  });
  });
  PFI.applied=true;
  pfClose();
- if(first.length){const tr=document.getElementById('r'+first[0]);if(tr&&tr.scrollIntoView)tr.scrollIntoView({block:'center'});}
- showToast('✓ Đã điền '+nRows+' hàng ('+nVals+' số đo'+(nStop?', '+nStop+' hàng Dừng':'')+'). Kiểm tra, tick OK/NOK các mục còn lại rồi bấm "Lưu phiên".');
+ if(first.length){const tr=document.getElementById('r'+Math.min(...first));if(tr&&tr.scrollIntoView)tr.scrollIntoView({block:'center'});}
+ showToast('✓ Đã điền '+rowsDone.size+' hàng ('+nVals+' số đo'+(nStop?', '+nStop+' hàng Dừng':'')+'). Kiểm tra, tick OK/NOK các mục còn lại rồi bấm "Lưu phiên".');
 }
 
 init();
