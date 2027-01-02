@@ -882,7 +882,7 @@ function showUI() {
 // bên dưới (vd ngày-giờ) - trang đang mở sẽ tự phát hiện: nếu không có dữ liệu chưa lưu thì tự tải
 // lại, còn nếu đang có dữ liệu chưa lưu thì hiện thanh nhắc để họ lưu xong rồi bấm tải lại.
 // =============================================
-const APP_VERSION = '2026-12-27-9';
+const APP_VERSION = '2027-01-02-1';
 // Hiện số phiên bản ở đầu panel trái (☰ trên điện thoại) để biết điện thoại đang chạy bản nào.
 document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('app-ver');if(e)e.textContent='v'+APP_VERSION;});
 // =============================================
@@ -1884,6 +1884,26 @@ function escHtml(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/<
 const YC_WARN_PCT=10, YC_ALARM_PCT=35;
 const YC_TYPES=['tba','cdccdcl'];
 const YC_ST={}; // {sheet:'ok'|'wa'|'da'} - màu chấm trạng thái ở menu trái
+const LAST_ALTS={};   // {sheet:[{t:'ad'|'aw',i:rowIdx,m:html}]} - danh sách cảnh báo mới nhất (nguồn để đẩy về điện thoại)
+function alertPlain(m){const d=document.createElement('div');d.innerHTML=String(m==null?'':m);return (d.textContent||'').replace(/\s+/g,' ').trim();}
+// (2027-01-02) Sau "Lưu phiên": đẩy các cảnh báo (đỏ + vàng) của CÁC DÒNG VỪA LƯU về điện thoại qua Apps Script -> Home Assistant -> app HA.
+// Server chỉ gửi khi đã cài HA_WEBHOOK_URL trong Script Properties (chưa cài = bỏ qua, không lỗi). Xóa thông báo thủ công trên điện thoại sau khi đọc.
+function pushAlerts(sn,savedRows){
+ try{
+  if(OFFLINE_MODE||!sn||sn!==CUR)return 0;
+  const tp=(DB[sn]||{}).type;if(!(isMotorTp(tp)||YC_TYPES.includes(tp)))return 0;
+  if(isMotorTp(tp))updAlerts();else ycApplyAll();
+  const set=new Set((savedRows||[]).map(x=>String(x)));
+  const al=(LAST_ALTS[sn]||[]).filter(a=>set.has(String(a.i)));
+  if(!al.length)return 0;
+  al.sort((a,b)=>(a.t==='ad'?0:1)-(b.t==='ad'?0:1));
+  const red=al.filter(a=>a.t==='ad').length,yel=al.length-red;
+  const items=al.slice(0,20).map(a=>({t:a.t==='ad'?'D':'V',m:alertPlain(a.m).slice(0,170)}));
+  const who=(()=>{for(const r of savedRows){const v=String(effVal(parseInt(r),'nguoi')||'').trim();if(v)return v;}return lastNguoi();})();
+  callAPI('notifyAlerts',{},{sheet:sn,red,yellow:yel,total:al.length,items,nguoi:who}).catch(()=>{});
+  return al.length;
+ }catch(e){return 0;}
+}
 function ycLimit(i){
  const dev=CD[i]||{};
  if(!/(°\s*C|℃|độ\s*C)/i.test(String(dev.dvt||'')))return null;
@@ -1917,7 +1937,7 @@ function ycApplyRow(i,alts){
     if(leaf)lb=leaf.dataset.lb||leaf.textContent.trim();
    }
    const pc=ycPct(inp.value,y);
-   alts.push({t:c==='CD'?'ad':'aw',m:`${dev.doi_tuong||''}/${dev.phan_tu||''} [${lb}]: ${parseFloat(String(inp.value).replace(',','.'))}°C > Yêu cầu ${y}°C (+${pc.toFixed(pc%1?1:0)}%)`});
+   alts.push({t:c==='CD'?'ad':'aw',i:i,m:`${dev.doi_tuong||''}/${dev.phan_tu||''} [${lb}]: ${parseFloat(String(inp.value).replace(',','.'))}°C > Yêu cầu ${y}°C (+${pc.toFixed(pc%1?1:0)}%)`});
   }
  });
  const nok=gv(i,'nok');
@@ -1933,13 +1953,14 @@ function ycApplyAll(){
   const nok=gv(i,'nok');
   if(nok&&nok!==''){
    const dev=CD[i]||{};const dg=String(gv(i,'dien_giai')||'').trim();
-   alts.push({t:'aw',m:`${escHtml(dev.doi_tuong)}/${escHtml(dev.phan_tu)}: NOK (Tình trạng)${dg?' — Diễn giải: '+escHtml(dg):''}`});
+   alts.push({t:'aw',i:i,m:`${escHtml(dev.doi_tuong)}/${escHtml(dev.phan_tu)}: NOK (Tình trạng)${dg?' — Diễn giải: '+escHtml(dg):''}`});
   }
   if(w==='CD'){da++;st='da';}
   else if(w==='CW'||(nok&&nok!=='')){wa++;if(w==='CW'&&st!=='da')st='wa';}
   else ok++;
  });
  YC_ST[CUR]=st;
+ LAST_ALTS[CUR]=alts.slice();
  setStats(ok,wa,da);
  const p=document.getElementById('ap'),l=document.getElementById('al');
  if(alts.length){
@@ -2691,15 +2712,15 @@ function updAlerts(){
  if(!CUR)return;
  const tp=(DB[CUR]||{}).type;
  if(YC_TYPES.includes(tp)){ycApplyAll();return;}
- if(!isMotorTp(tp)){document.getElementById('ap').classList.remove('vs');return;}
+ if(!isMotorTp(tp)){LAST_ALTS[CUR]=[];document.getElementById('ap').classList.remove('vs');return;}
  const alts=[];let ok=0,wa=0,da=0;
  CD.forEach((dev,i)=>{
   const nm=getNorminal(i);
   ['I_U_u','I_U_l','I_V_u','I_V_l','I_W_u','I_W_l'].forEach(f=>{
    const v=gv(i,f);const n=parseFloat(String(v||'').replace(',','.')),m=parseFloat(String(nm||'').replace(',','.'));
    if(!isNaN(n)&&!isNaN(m)&&m>0){
-    if(n>m)alts.push({t:'ad',m:`${dev.doi_tuong}/${dev.phan_tu}: I=${n}A > ĐM=${m}A`});
-    else if(n>=m)alts.push({t:'aw',m:`${dev.doi_tuong}/${dev.phan_tu}: I=${n}A = ĐM=${m}A`});
+    if(n>m)alts.push({t:'ad',i:i,m:`${dev.doi_tuong}/${dev.phan_tu}: I=${n}A > ĐM=${m}A`});
+    else if(n>=m)alts.push({t:'aw',i:i,m:`${dev.doi_tuong}/${dev.phan_tu}: I=${n}A = ĐM=${m}A`});
    }
   });
   const ycM=motorYc(i);
@@ -2708,22 +2729,23 @@ function updAlerts(){
    if(!isNaN(n)){
     if(ycM){
      const c=ycLevel(n,ycM);
-     if(c){const pc=ycPct(n,ycM);alts.push({t:c==='CD'?'ad':'aw',m:`${dev.doi_tuong}/${dev.phan_tu}: T.${lb}=${n}°C > Yêu cầu ${ycM}°C (+${pc.toFixed(pc%1?1:0)}%)`});}
+     if(c){const pc=ycPct(n,ycM);alts.push({t:c==='CD'?'ad':'aw',i:i,m:`${dev.doi_tuong}/${dev.phan_tu}: T.${lb}=${n}°C > Yêu cầu ${ycM}°C (+${pc.toFixed(pc%1?1:0)}%)`});}
     }
-    else if(n>80)alts.push({t:'ad',m:`${dev.doi_tuong}/${dev.phan_tu}: T.${lb}=${n}°C > 80°C`});
-    else if(n>=75)alts.push({t:'aw',m:`${dev.doi_tuong}/${dev.phan_tu}: T.${lb}=${n}°C ≥ 75°C`});
+    else if(n>80)alts.push({t:'ad',i:i,m:`${dev.doi_tuong}/${dev.phan_tu}: T.${lb}=${n}°C > 80°C`});
+    else if(n>=75)alts.push({t:'aw',i:i,m:`${dev.doi_tuong}/${dev.phan_tu}: T.${lb}=${n}°C ≥ 75°C`});
    }
   });
   // Điểm NOK (Hộp nối/Tủ ĐK/Ổ bi chi tiết/Tổng thể): 1 dòng cảnh báo vàng cho mỗi thiết bị, kèm Diễn giải
   const nk=motorNokList(i);
   if(nk.length){
    const dg=String(gv(i,'dien_giai')||'').trim();
-   alts.push({t:'aw',m:`${escHtml(dev.doi_tuong)}/${escHtml(dev.phan_tu)}: NOK ${escHtml(nk.join(', '))}${dg?' — Diễn giải: '+escHtml(dg):''}`});
+   alts.push({t:'aw',i:i,m:`${escHtml(dev.doi_tuong)}/${escHtml(dev.phan_tu)}: NOK ${escHtml(nk.join(', '))}${dg?' — Diễn giải: '+escHtml(dg):''}`});
   }
   const lv=motorRowLevel(i);
   if(lv==='CD')da++;else if(lv==='CW')wa++;else ok++;
  });
  setStats(ok,wa,da);
+ LAST_ALTS[CUR]=alts.slice();
  alts.sort((a,b)=>(a.t==='ad'?0:1)-(b.t==='ad'?0:1));
  const p=document.getElementById('ap');const l=document.getElementById('al');
  const LIM=20;
@@ -3265,7 +3287,7 @@ async function savSheet(){
  // có nhiều dòng hoặc mạng chập chờn - mỗi dòng lỗi có thể mất tới ~20s do phải thử lại +
  // timeout, cộng dồn 58 dòng thành nhiều phút "treo" y như report của người dùng).
  const CONCURRENCY = 3;
- let okCount=0, doneCount=0; const failedRows=[];
+ let okCount=0, doneCount=0; const failedRows=[]; const savedRowIdx=[];
  let nextIdx=0;
  async function worker(){
   while(nextIdx<pendingRows.length){
@@ -3283,7 +3305,7 @@ async function savSheet(){
    doneCount++;
    sess.done = doneCount;
    if(ok){
-    okCount++;
+    okCount++;savedRowIdx.push(rowIdx);
     // Chỉ xoá cờ "chưa lưu" khỏi UNSAVED - KHÔNG đụng vào DIRTY[sheetAtStart][rowIdx] (cache hiển
     // thị dùng chung cho gv()), nếu không các cột như Ngày KT sẽ biến mất khỏi màn hình ngay sau
     // khi lưu thành công dù dữ liệu đã an toàn trên server (bug gốc "lưu phiên xong ngày KT mất").
@@ -3326,6 +3348,9 @@ async function savSheet(){
   SHEET_SAVE_STATE[sheetAtStart]='clean';
   showToast('✅ Đã lưu tất cả lên server ('+okCount+' dòng)'+(sheetAtStart!==CUR?' - sheet "'+sheetAtStart+'"':''));
  }
+ let nPushed=0;
+ if(!sess.cancel&&okCount>0)nPushed=pushAlerts(sheetAtStart,savedRowIdx);
+ if(nPushed)showToast('🔔 Đã gửi '+nPushed+' cảnh báo về điện thoại (nếu đã cài Home Assistant). Đọc xong thì xóa thông báo trên điện thoại.');
  if(sheetAtStart===CUR)renderTable();
 }
 
